@@ -32,4 +32,60 @@ module.exports = tseslint.config(
     ],
     rules: {},
   },
+
+  // Fronteras de arquitectura limpia:
+  // presentation -> application -> domain <- infrastructure
+  {
+    files: ["src/app/features/*/domain/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^@angular/",
+              message: "El dominio es TypeScript puro: no puede importar @angular/*.",
+            },
+            {
+              regex: "(^|/)(application|infrastructure|presentation)/",
+              message: "El dominio no puede importar de application, infrastructure ni presentation.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/app/features/*/application/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "(^|/)(infrastructure|presentation)/",
+              message: "Application solo puede importar del dominio, no de infrastructure ni presentation.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/app/features/*/presentation/**/*.ts"],
+    ignores: ["src/app/features/*/presentation/*.routes.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "(^|/)infrastructure/",
+              message: "Presentation no puede importar de infrastructure; usa la fachada. Solo el archivo de rutas enlaza puerto y adaptador.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

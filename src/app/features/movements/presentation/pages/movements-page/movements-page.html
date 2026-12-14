@@ -1,0 +1,14 @@
+<section class="movements-page">
+  <h1>Movimientos</h1>
+  <p class="balance">Saldo: {{ formatEuro(facade.balance().euros) }}</p>
+
+  @if (facade.loading()) {
+    <p>Cargando movimientos…</p>
+  } @else if (facade.error()) {
+    <p class="error">{{ facade.error() }}</p>
+  } @else if (facade.movements().length === 0) {
+    <app-empty-state message="Todavía no hay movimientos registrados." />
+  } @else {
+    <app-movement-list [movements]="facade.movements()" />
+  }
+</section>
