@@ -1,0 +1,50 @@
+# Arquitectura del frontend
+
+Equivalente a hexagonal + DDD de backend, adaptado a Angular. Cada
+feature vive en `src/app/features/<feature>/` con cuatro capas:
+
+```text
+features/movements/
+  domain/          Entidades, value objects, reglas puras y puertos.
+                   TypeScript puro: prohibido importar @angular/*.
+  application/     Casos de uso y fachadas (Signals) que orquestan puertos.
+  infrastructure/  Adaptadores HTTP, DTOs y mappers DTO <-> dominio.
+  presentation/    Páginas (contenedores), componentes y rutas lazy.
+                   Solo el archivo de rutas enlaza puerto -> adaptador.
+core/              Servicios transversales (http, layout).
+shared/            UI y utilidades reutilizables sin lógica de negocio.
+```
+
+## Regla de dependencias
+
+```text
+presentation -> application -> domain <- infrastructure
+```
+
+El dominio no importa nada de Angular ni de otras capas. Las fronteras
+están forzadas por ESLint con `no-restricted-imports` en
+`eslint.config.js`:
+
+- `domain/` no importa `@angular/*`, `application/`, `infrastructure/`
+  ni `presentation/`.
+- `application/` no importa `infrastructure/` ni `presentation/`.
+- `presentation/` no importa `infrastructure/` (salvo el archivo de
+  rutas, que es el composition root de la feature).
+
+Los puertos son clases abstractas del dominio que actúan también como
+token de inyección de Angular, para no necesitar `InjectionToken` (que
+obligaría al dominio a importar `@angular/core`).
+
+## Cómo añadir una nueva feature
+
+1. Copia la estructura de `features/movements/` a
+   `features/<nueva-feature>/`.
+2. Define el modelo y el puerto en `domain/` (TypeScript puro).
+3. Escribe los casos de uso y la fachada en `application/`.
+4. Implementa el adaptador HTTP, el DTO y el mapper en
+   `infrastructure/`, con su spec del mapper.
+5. Crea la página y los componentes en `presentation/` y enlaza
+   puerto -> adaptador en `<nueva-feature>.routes.ts`.
+6. Registra la ruta lazy en `src/app/app.routes.ts`.
+7. Añade el spec del caso de uso con el puerto mockeado y comprueba
+   que `npm run build`, `npm run lint` y `npm test` pasan.
