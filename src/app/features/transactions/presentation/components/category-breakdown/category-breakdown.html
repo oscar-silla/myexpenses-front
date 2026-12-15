@@ -1,0 +1,19 @@
+@for (group of breakdown().groups; track group.type) {
+  <section class="breakdown-group">
+    <h2>{{ title(group.type) }} <span class="group-total">{{ label(group.total) }}</span></h2>
+    @if (group.categories.length === 0) {
+      <p class="group-empty">Sin datos en este periodo.</p>
+    } @else {
+      <ul class="breakdown-list">
+        @for (category of group.categories; track category.code) {
+          <li class="breakdown-row">
+            <span class="breakdown-dot" [style.background-color]="category.color"></span>
+            <span class="breakdown-name">{{ category.name }}</span>
+            <span class="breakdown-amount">{{ label(category.amount) }}</span>
+            <span class="breakdown-percentage">{{ category.percentage }}%</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

@@ -1,0 +1,51 @@
+<section class="transactions-page">
+  <h1>Transacciones</h1>
+
+  <div class="filters">
+    <label>
+      Mes
+      <input
+        type="month"
+        [value]="selectedMonth()"
+        (change)="onMonthChange($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Tipo
+      <select (change)="onTypeChange($any($event.target).value)">
+        <option value="">Todos</option>
+        <option value="INCOME">Ingresos</option>
+        <option value="EXPENSE">Gastos</option>
+      </select>
+    </label>
+  </div>
+
+  @if (facade.error()) {
+    <p class="error">{{ facade.error() }}</p>
+  } @else {
+    @if (facade.summary(); as summary) {
+      <p class="period">Del {{ summary.period.from }} al {{ summary.period.to }}</p>
+      <app-period-summary [summary]="summary" />
+    }
+
+    @if (facade.breakdown(); as breakdown) {
+      <app-category-breakdown [breakdown]="breakdown" />
+    }
+
+    @if (facade.page(); as page) {
+      <h2>Movimientos</h2>
+      @if (page.items.length === 0) {
+        <app-empty-state message="No hay transacciones en este periodo." />
+      } @else {
+        <app-transaction-list [transactions]="page.items" />
+        <app-pagination
+          [page]="page.page"
+          [totalPages]="page.totalPages"
+          (pageChange)="onPageChange($event)"
+        />
+      }
+    } @else if (facade.loading()) {
+      <p>Cargando transacciones…</p>
+    }
+  }
+</section>

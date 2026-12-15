@@ -1,0 +1,19 @@
+.transactions-page {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.period {
+  color: #575249;
+}
+
+.error {
+  color: #ad3221;
+}

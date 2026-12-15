@@ -1,12 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'movements', pathMatch: 'full' },
+  { path: '', redirectTo: 'transactions', pathMatch: 'full' },
   {
-    path: 'movements',
+    path: 'transactions',
     loadChildren: () =>
-      import('./features/movements/presentation/movements.routes').then(
-        (m) => m.movementsRoutes,
+      import('./features/transactions/presentation/transactions.routes').then(
+        (m) => m.transactionsRoutes,
       ),
   },
 ];

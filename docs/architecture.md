@@ -4,7 +4,7 @@ Equivalente a hexagonal + DDD de backend, adaptado a Angular. Cada
 feature vive en `src/app/features/<feature>/` con cuatro capas:
 
 ```text
-features/movements/
+features/transactions/
   domain/          Entidades, value objects, reglas puras y puertos.
                    TypeScript puro: prohibido importar @angular/*.
   application/     Casos de uso y fachadas (Signals) que orquestan puertos.
@@ -37,7 +37,7 @@ obligaría al dominio a importar `@angular/core`).
 
 ## Cómo añadir una nueva feature
 
-1. Copia la estructura de `features/movements/` a
+1. Copia la estructura de `features/transactions/` a
    `features/<nueva-feature>/`.
 2. Define el modelo y el puerto en `domain/` (TypeScript puro).
 3. Escribe los casos de uso y la fachada en `application/`.
@@ -48,3 +48,22 @@ obligaría al dominio a importar `@angular/core`).
 6. Registra la ruta lazy en `src/app/app.routes.ts`.
 7. Añade el spec del caso de uso con el puerto mockeado y comprueba
    que `npm run build`, `npm run lint` y `npm test` pasan.
+
+## Contrato con el back
+
+El back (`myexpenses-back`) guarda el dominio real; el front se alinea con
+su OpenAPI (`/api/v1`):
+
+- Nombres y tipos iguales: `Transaction`, `TransactionType` (`INCOME` |
+  `EXPENSE`), `CategoryRef`, `Period`.
+- Los importes llegan como `amount` (magnitud positiva), `signedAmount` y
+  `currency`; en dominio son `Money` (céntimos + moneda).
+- `GET /transactions` devuelve una página (`items`, `page`, `size`,
+  `totalElements`, `totalPages`; `page` base 0) ya ordenada por el back.
+- `GET /transactions/summary` y `/by-category` alimentan el resumen y las
+  dos donas; el front no recalcula saldos ni porcentajes.
+- Periodo: `yearMonth` o `from`+`to` (excluyentes); sin periodo = mes
+  actual. Se modela con la unión `PeriodSelection`.
+- `API_BASE_URL` apunta a `http://localhost:8080/api/v1`; el back permite
+  el origen `http://localhost:4200` por CORS
+  (`myexpenses.cors.allowed-origins`).
