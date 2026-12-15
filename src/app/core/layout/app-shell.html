@@ -1,0 +1,25 @@
+<div class="shell">
+  <aside class="shell-sidebar">
+    <p class="shell-eyebrow">Edición Personal</p>
+    <p class="shell-title">Finanzas Personales</p>
+    <nav class="shell-nav" aria-label="Principal">
+      <span class="shell-nav-item is-disabled" aria-disabled="true">Resumen</span>
+      <span class="shell-nav-item is-disabled" aria-disabled="true">Categorías</span>
+      <a class="shell-nav-item" routerLink="/movements" routerLinkActive="is-active">Movimientos</a>
+      <span class="shell-nav-item is-disabled" aria-disabled="true">Registrar</span>
+    </nav>
+    <p class="shell-period">
+      <span>Periodo activo</span>
+      <strong>Diciembre 2026</strong>
+    </p>
+  </aside>
+  <main class="shell-content">
+    <ng-content />
+  </main>
+  <nav class="shell-bottombar" aria-label="Principal">
+    <span class="shell-nav-item is-disabled" aria-disabled="true">Resumen</span>
+    <span class="shell-nav-item is-disabled" aria-disabled="true">Categorías</span>
+    <a class="shell-nav-item" routerLink="/movements" routerLinkActive="is-active">Movimientos</a>
+    <span class="shell-nav-item is-disabled" aria-disabled="true">Registrar</span>
+  </nav>
+</div>
