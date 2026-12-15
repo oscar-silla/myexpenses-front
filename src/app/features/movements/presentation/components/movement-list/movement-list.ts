@@ -15,4 +15,12 @@ export class MovementList {
   protected signedAmountLabel(movement: Movement): string {
     return formatEuro(signedAmount(movement).euros);
   }
+
+  protected shortDate(movement: Movement): string {
+    const date = new Date(`${movement.date}T00:00:00`);
+    return new Intl.DateTimeFormat('es-ES', {
+      day: 'numeric',
+      month: 'short',
+    }).format(date);
+  }
 }

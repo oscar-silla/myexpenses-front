@@ -1,14 +1,56 @@
 <section class="movements-page">
-  <h1>Movimientos</h1>
-  <p class="balance">Saldo: {{ formatEuro(facade.balance().euros) }}</p>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Libro diario · Diciembre 2026</p>
+      <h1>Movimientos</h1>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="button button-primary" disabled title="Disponible cuando exista la pantalla Registrar">
+        Añadir ingreso
+      </button>
+      <button type="button" class="button button-secondary" disabled title="Disponible cuando exista la pantalla Registrar">
+        Añadir gasto
+      </button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <input
+      type="search"
+      class="search"
+      placeholder="Buscar por descripción o categoría..."
+      aria-label="Buscar por descripción o categoría"
+      (input)="onSearch($event)"
+    />
+    <select class="category" aria-label="Categoría" (change)="onCategory($event)">
+      <option value="">Todas las categorías</option>
+      @for (category of categories(); track category) {
+        <option [value]="category">{{ category }}</option>
+      }
+    </select>
+    <div class="type-filter" role="group" aria-label="Tipo de movimiento">
+      <button type="button" [class.is-active]="typeFilter() === 'all'" (click)="setTypeFilter('all')">Todos</button>
+      <button type="button" [class.is-active]="typeFilter() === 'income'" (click)="setTypeFilter('income')">Ingresos</button>
+      <button type="button" [class.is-active]="typeFilter() === 'expense'" (click)="setTypeFilter('expense')">Gastos</button>
+    </div>
+  </div>
+
+  <p class="summary">
+    {{ filteredMovements().length }} movimientos mostrados ·
+    Balance filtrado: <strong>{{ formatEuro(filteredBalance().euros) }}</strong>
+  </p>
+  <p class="help">
+    Pulsa en editar para modificar importe, categoría o fecha, o en eliminar
+    para borrar un movimiento con confirmación.
+  </p>
 
   @if (facade.loading()) {
     <p>Cargando movimientos…</p>
   } @else if (facade.error()) {
     <p class="error">{{ facade.error() }}</p>
-  } @else if (facade.movements().length === 0) {
+  } @else if (filteredMovements().length === 0) {
     <app-empty-state message="Todavía no hay movimientos registrados." />
   } @else {
-    <app-movement-list [movements]="facade.movements()" />
+    <app-movement-list [movements]="filteredMovements()" />
   }
 </section>

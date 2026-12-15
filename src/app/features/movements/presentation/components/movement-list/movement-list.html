@@ -1,9 +1,22 @@
 <ul class="movement-list">
   @for (movement of movements(); track movement.id) {
     <li class="movement-row">
-      <span class="movement-description">{{ movement.description }}</span>
-      <span class="movement-category">{{ movement.category }}</span>
-      <span class="movement-amount">{{ signedAmountLabel(movement) }}</span>
+      <span class="movement-date">{{ shortDate(movement) }}</span>
+      <span class="movement-main">
+        <span class="movement-description">{{ movement.description }}</span>
+        <span class="movement-category">{{ movement.category }}</span>
+      </span>
+      <span
+        class="movement-amount"
+        [class.is-income]="movement.type === 'income'"
+        [class.is-expense]="movement.type === 'expense'"
+      >
+        {{ signedAmountLabel(movement) }}
+      </span>
+      <span class="movement-actions">
+        <button type="button" disabled title="Disponible cuando exista la pantalla Editar">Editar</button>
+        <button type="button" disabled title="Disponible cuando exista la pantalla Editar">Eliminar</button>
+      </span>
     </li>
   }
 </ul>
