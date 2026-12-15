@@ -1,0 +1,18 @@
+<ul class="transaction-list">
+  @for (transaction of transactions(); track transaction.id) {
+    <li class="transaction-row">
+      <span class="transaction-dot" [style.background-color]="transaction.category.color"></span>
+      <span class="transaction-description">
+        {{ transaction.description }}
+        <small class="transaction-meta">{{ transaction.category.name }} · {{ transaction.date }}</small>
+      </span>
+      <span
+        class="transaction-amount"
+        [class.income]="transaction.type === 'INCOME'"
+        [class.expense]="transaction.type === 'EXPENSE'"
+      >
+        {{ signedAmountLabel(transaction) }}
+      </span>
+    </li>
+  }
+</ul>

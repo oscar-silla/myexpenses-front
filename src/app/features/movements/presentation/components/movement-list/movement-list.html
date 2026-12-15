@@ -1,9 +1,0 @@
-<ul class="movement-list">
-  @for (movement of movements(); track movement.id) {
-    <li class="movement-row">
-      <span class="movement-description">{{ movement.description }}</span>
-      <span class="movement-category">{{ movement.category }}</span>
-      <span class="movement-amount">{{ signedAmountLabel(movement) }}</span>
-    </li>
-  }
-</ul>
