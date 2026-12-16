@@ -5,8 +5,14 @@
     <nav class="shell-nav" aria-label="Principal">
       <span class="shell-nav-item is-disabled" aria-disabled="true">Resumen</span>
       <span class="shell-nav-item is-disabled" aria-disabled="true">Categorías</span>
-      <a class="shell-nav-item" routerLink="/transactions" routerLinkActive="is-active">Movimientos</a>
-      <span class="shell-nav-item is-disabled" aria-disabled="true">Registrar</span>
+      <a
+      class="shell-nav-item"
+      routerLink="/transactions"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Movimientos</a
+    >
+      <a class="shell-nav-item" routerLink="/transactions/new" routerLinkActive="is-active">Registrar</a>
     </nav>
     <p class="shell-period">
       <span>Periodo activo</span>
@@ -19,7 +25,13 @@
   <nav class="shell-bottombar" aria-label="Principal">
     <span class="shell-nav-item is-disabled" aria-disabled="true">Resumen</span>
     <span class="shell-nav-item is-disabled" aria-disabled="true">Categorías</span>
-    <a class="shell-nav-item" routerLink="/transactions" routerLinkActive="is-active">Movimientos</a>
-    <span class="shell-nav-item is-disabled" aria-disabled="true">Registrar</span>
+    <a
+      class="shell-nav-item"
+      routerLink="/transactions"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Movimientos</a
+    >
+    <a class="shell-nav-item" routerLink="/transactions/new" routerLinkActive="is-active">Registrar</a>
   </nav>
 </div>

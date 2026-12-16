@@ -1,4 +1,5 @@
-import { TransactionPage } from '../models/transaction.model';
+import { NewTransaction } from '../models/new-transaction.model';
+import { Transaction, TransactionPage } from '../models/transaction.model';
 import { TransactionsQuery } from '../models/transaction-query.model';
 
 /**
@@ -8,4 +9,7 @@ import { TransactionsQuery } from '../models/transaction-query.model';
  */
 export abstract class TransactionsRepository {
   abstract getTransactions(query: TransactionsQuery): Promise<TransactionPage>;
+
+  /** Registra una transacción. Si el back la rechaza lanza `CreateTransactionException`. */
+  abstract createTransaction(transaction: NewTransaction): Promise<Transaction>;
 }

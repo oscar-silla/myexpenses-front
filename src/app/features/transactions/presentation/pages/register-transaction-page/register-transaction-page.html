@@ -1,0 +1,189 @@
+<section class="register-page">
+  <header class="register-header">
+    <div class="register-header__title">
+      <a class="back-link" routerLink="/transactions" aria-label="Volver a movimientos">←</a>
+      <div>
+        <p class="eyebrow">{{ periodLabel }}</p>
+        <h1>Registrar transacción</h1>
+      </div>
+    </div>
+    <span class="currency">EUR (€)</span>
+  </header>
+
+  @if (successMessage()) {
+    <div class="banner" role="status">
+      <span>{{ successMessage() }}</span>
+      <a class="banner__link" routerLink="/transactions">Ver lista</a>
+    </div>
+  }
+
+  @if (errorSummary().length > 0) {
+    <div class="error-summary" role="alert">
+      <p class="error-summary__title">No se ha podido guardar</p>
+      <ul>
+        @for (message of errorSummary(); track message) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="type-toggle" role="group" aria-label="Tipo de movimiento">
+      <button
+        type="button"
+        class="type-toggle__button type-toggle__button--expense"
+        [class.is-active]="isExpense()"
+        [attr.aria-pressed]="isExpense()"
+        (click)="selectType('EXPENSE')"
+      >
+        Gasto
+      </button>
+      <button
+        type="button"
+        class="type-toggle__button type-toggle__button--income"
+        [class.is-active]="!isExpense()"
+        [attr.aria-pressed]="!isExpense()"
+        (click)="selectType('INCOME')"
+      >
+        Ingreso
+      </button>
+    </div>
+
+    <div class="amount-box">
+      <label class="label" for="reg-amount">Importe (€)</label>
+      <div class="amount-row">
+        <input
+          id="reg-amount"
+          class="amount-input"
+          type="number"
+          inputmode="decimal"
+          step="0.01"
+          min="0.01"
+          placeholder="0,00"
+          formControlName="amount"
+          [attr.aria-invalid]="errors().amount ? true : null"
+          [attr.aria-describedby]="errors().amount ? 'reg-amount-error' : null"
+        />
+        <span class="amount-symbol" aria-hidden="true">€</span>
+      </div>
+      @if (errors().amount; as message) {
+        <p class="field-error" id="reg-amount-error">{{ message }}</p>
+      }
+      <div class="quick-amounts" role="group" aria-label="Accesos rápidos de importe">
+        @for (quick of quickAmounts; track quick) {
+          <button type="button" class="quick-amounts__button" (click)="addQuickAmount(quick)">
+            +{{ quick }} €
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="reg-category-label">Categoría</span>
+      @if (facade.categoriesError(); as categoriesError) {
+        <p class="field-error">
+          {{ categoriesError }}
+          <button type="button" class="link-button" (click)="facade.reloadCategories()">
+            Reintentar
+          </button>
+        </p>
+      } @else if (facade.categoriesLoading()) {
+        <p class="hint">Cargando categorías…</p>
+      }
+      <div
+        class="chips"
+        role="radiogroup"
+        aria-labelledby="reg-category-label"
+        [attr.aria-invalid]="errors().categoryCode ? true : null"
+        [attr.aria-describedby]="errors().categoryCode ? 'reg-category-error' : null"
+      >
+        @for (category of facade.categories(); track category.code) {
+          <label class="chip" [style.--chip-color]="category.color">
+            <input
+              class="chip__input"
+              type="radio"
+              formControlName="categoryCode"
+              [value]="category.code"
+            />
+            <span class="chip__dot" aria-hidden="true"></span>
+            <span class="chip__name">{{ category.name }}</span>
+          </label>
+        }
+      </div>
+      @if (errors().categoryCode; as message) {
+        <p class="field-error" id="reg-category-error">{{ message }}</p>
+      }
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label class="label" for="reg-description">Descripción</label>
+        <input
+          id="reg-description"
+          class="input"
+          type="text"
+          [maxlength]="descriptionMax"
+          placeholder="Ej. Compra semanal o nómina"
+          formControlName="description"
+          [attr.aria-invalid]="errors().description ? true : null"
+          [attr.aria-describedby]="
+            errors().description ? 'reg-description-count reg-description-error' : 'reg-description-count'
+          "
+        />
+        <p class="hint" id="reg-description-count">{{ descriptionLength() }}/{{ descriptionMax }}</p>
+        @if (errors().description; as message) {
+          <p class="field-error" id="reg-description-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label class="label" for="reg-date">Fecha</label>
+        <input
+          id="reg-date"
+          class="input input--mono"
+          type="date"
+          formControlName="date"
+          [attr.aria-invalid]="errors().date ? true : null"
+          [attr.aria-describedby]="errors().date ? 'reg-date-error' : null"
+        />
+        @if (errors().date; as message) {
+          <p class="field-error" id="reg-date-error">{{ message }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="preview">
+      <span class="preview__label">Saldo mensual estimado tras guardar</span>
+      <span class="preview__value" aria-live="polite">
+        @if (facade.balanceLoading()) {
+          Calculando…
+        } @else if (facade.balanceError()) {
+          No disponible
+        } @else if (estimatedLabel(); as label) {
+          {{ label }}
+        } @else {
+          —
+        }
+      </span>
+    </div>
+    @if (facade.balanceError(); as balanceError) {
+      <p class="hint">
+        {{ balanceError }}
+        <button type="button" class="link-button" (click)="facade.reloadBalance()">Reintentar</button>
+      </p>
+    }
+
+    <div class="actions">
+      <a class="button button--ghost" routerLink="/transactions">Cancelar</a>
+      <button
+        type="submit"
+        class="button"
+        [class.button--expense]="isExpense()"
+        [class.button--income]="!isExpense()"
+        [disabled]="!facade.canSubmit()"
+      >
+        {{ facade.submitting() ? 'Guardando…' : submitLabel() }}
+      </button>
+    </div>
+  </form>
+</section>

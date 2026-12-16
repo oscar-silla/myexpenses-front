@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TransactionsFacade } from '../../../application/facades/transactions.facade';
 import { Money } from '../../../domain/models/money';
 import { Transaction, TransactionPage } from '../../../domain/models/transaction.model';
@@ -47,7 +48,7 @@ describe('TransactionsPage', () => {
     };
     await TestBed.configureTestingModule({
       imports: [TransactionsPage],
-      providers: [{ provide: TransactionsFacade, useValue: facadeStub }],
+      providers: [provideRouter([]), { provide: TransactionsFacade, useValue: facadeStub }],
     }).compileComponents();
   });
 
@@ -65,5 +66,17 @@ describe('TransactionsPage', () => {
     page.search.set('');
     page.categoryCode.set('vivienda');
     expect(page.visibleTransactions().map((item) => item.id)).toEqual(['2']);
+  });
+
+  it('enlaza "Añadir ingreso/gasto" a la pantalla de registro con el tipo', () => {
+    const fixture = TestBed.createComponent(TransactionsPage);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const income = [...element.querySelectorAll('a')].find((a) => a.textContent?.includes('Añadir ingreso'));
+    const expense = [...element.querySelectorAll('a')].find((a) => a.textContent?.includes('Añadir gasto'));
+
+    expect(income?.getAttribute('href')).toBe('/transactions/new?type=INCOME');
+    expect(expense?.getAttribute('href')).toBe('/transactions/new?type=EXPENSE');
   });
 });

@@ -32,6 +32,7 @@ describe('GetTransactionsUseCase', () => {
         received.push(query);
         return page;
       },
+      createTransaction: async () => Promise.reject(new Error('unused')),
     };
     const query: TransactionsQuery = {
       period: { kind: 'month', yearMonth: '2026-12' },

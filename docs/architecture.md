@@ -67,3 +67,33 @@ su OpenAPI (`/api/v1`):
 - `API_BASE_URL` apunta a `http://localhost:8080/api/v1`; el back permite
   el origen `http://localhost:4200` por CORS
   (`myexpenses.cors.allowed-origins`).
+- `POST /transactions` registra un movimiento: `type`, `amount` (decimal
+  entre 0,01 y 999999999,99; en dominio `Money` en céntimos, se convierte
+  solo en `new-transaction.mapper`), `categoryCode` (max. 32),
+  `description` (1-60) y `date` opcional (yyyy-MM-dd; si falta el back usa
+  hoy en Europe/Madrid y el front la omite). Responde 201 con la
+  `Transaction` creada.
+- `GET /categories?type=` devuelve `{ items: Category[] }` (`code`, `name`,
+  `type`, `color`). El mapper sustituye colores que no cumplan `#RRGGBB`
+  por un neutro (anti inyeccion CSS). El catalogo vive dentro de
+  `features/transactions` (solo lectura; si hubiera CRUD se extraeria).
+- Errores `application/problem+json` (RFC 9457): `status`, `code` estable y
+  `errors[{field, message}]`. `problem.mapper` los traduce a
+  `CreateTransactionError` (`validation` con errores por campo en espanol
+  para `VALIDATION_ERROR`/`INVALID_AMOUNT`/`INVALID_DESCRIPTION` con 400,
+  `category-not-found` para `CATEGORY_NOT_FOUND` 422, `unknown` para 5xx,
+  red o cuerpos que no sean Problem). El puerto lanza
+  `CreateTransactionException`; la presentacion nunca ve `HttpErrorResponse`.
+- Saldo estimado de "Registrar": `GET /transactions/summary?yearMonth=` del
+  mes de la fecha elegida (sin fecha valida = mes actual) + importe con
+  signo (+ ingreso, - gasto), sumado en centimos por `estimateBalance`.
+
+## Rutas de la feature
+
+`transactionsRoutes` es una ruta padre sin componente que aporta los
+puertos, adaptadores y casos de uso compartidos; cada pantalla aporta su
+fachada:
+
+- `/transactions` -> `TransactionsPage` + `TransactionsFacade`.
+- `/transactions/new` (lazy, acepta `?type=INCOME|EXPENSE`) ->
+  `RegisterTransactionPage` + `RegisterTransactionFacade`.

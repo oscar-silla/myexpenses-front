@@ -14,6 +14,10 @@ export class Money {
     return new Money(Math.round(amount * 100), currency);
   }
 
+  static fromCents(cents: number, currency: string): Money {
+    return new Money(Math.round(cents), currency);
+  }
+
   /** Importe decimal (con signo si el Money lo tiene). */
   get amount(): number {
     return this.cents / 100;
