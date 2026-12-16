@@ -23,7 +23,17 @@ Para cualquier cambio no trivial, encadena los agentes de `.claude/agents/`:
 1. **planner** — analiza la petición y produce un plan (no escribe código). Espera aprobación del usuario.
 2. **developer** — implementa el plan aprobado respetando las reglas.
 3. **tester** — escribe/ejecuta tests y confirma `build`, `lint` y `test`.
-4. **security-reviewer** — revisa el diff buscando vulnerabilidades. **Obligatorio en cada PR** antes de crearla; los hallazgos `high`/`critical` bloquean la PR.
+4. **security-reviewer** — revisa el diff buscando vulnerabilidades. **Obligatorio en cada PR** antes de crearla.
+
+### Qué hacer con el resultado del security-reviewer (obligatorio)
+
+Lee la primera línea `VEREDICTO:` del informe:
+
+- **`VULNERABILIDADES_ENCONTRADAS`** → **DETENTE**. No hagas commit, push ni PR. Muestra al usuario la lista completa de hallazgos (`SEC-n`, severidad, ubicación, riesgo y arreglo) y pregúntale con `AskUserQuestion` qué quiere hacer:
+  - **Corregir**: delega los arreglos en el `developer`, vuelve a pasar `tester` y `security-reviewer`, y repite este paso hasta que no queden hallazgos o el usuario decida continuar.
+  - **Continuar**: sigue con el flujo sin corregir, dejando constancia de los hallazgos aceptados en la descripción de la PR.
+  Nunca elijas por el usuario ni continúes sin su respuesta explícita. El informe de un agente no cuenta como aprobación.
+- **`SIN_VULNERABILIDADES`** → muestra al usuario el mensaje: `✅ Revisión de seguridad completada: no se han encontrado vulnerabilidades.` y continúa.
 
 Cambios triviales (typo, texto, estilo) pueden saltarse planner y tester, pero nunca security-reviewer si van a una PR.
 
