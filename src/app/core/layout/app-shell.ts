@@ -1,20 +1,15 @@
 import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** Contenedor visual común de la aplicación (cabecera + contenido). */
+/**
+ * Shell editorial: barra lateral en escritorio y barra inferior en móvil.
+ * Solo Movimientos tiene ruta real de momento; el resto de destinos se
+ * muestran inactivos hasta que existan sus pantallas.
+ */
 @Component({
   selector: 'app-shell',
-  template: `
-    <header class="shell-header">
-      <span class="shell-title">Finanzas Personales</span>
-    </header>
-    <main class="shell-content">
-      <ng-content />
-    </main>
-  `,
-  styles: `
-    .shell-header { padding: 1rem; border-bottom: 1px solid #d8d0c3; }
-    .shell-title { font-weight: 600; }
-    .shell-content { padding: 1rem; }
-  `,
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './app-shell.html',
+  styleUrl: './app-shell.css',
 })
 export class AppShell {}
