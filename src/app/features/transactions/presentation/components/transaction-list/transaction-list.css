@@ -2,14 +2,27 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  background: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
 }
 
 .transaction-row {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #d8d0c3;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+.transaction-row + .transaction-row {
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.transaction-date {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  min-width: 3.5rem;
 }
 
 .transaction-dot {
@@ -19,23 +32,55 @@
   flex: none;
 }
 
-.transaction-description {
+.transaction-main {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.transaction-meta {
-  display: block;
-  color: #575249;
+.transaction-description {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.transaction-category {
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
 }
 
 .transaction-amount {
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .transaction-amount.income {
-  color: #2f6b3b;
+  color: var(--color-primary);
 }
 
 .transaction-amount.expense {
-  color: #ad3221;
+  color: var(--color-secondary);
+}
+
+.transaction-actions {
+  display: none;
+  gap: var(--space-xs);
+}
+
+.transaction-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (min-width: 768px) {
+  .transaction-actions {
+    display: flex;
+  }
 }

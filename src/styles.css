@@ -1,1 +1,66 @@
-/* You can add global styles to this file, and also import other style files */
+/* Sistema de diseño Minimalista Editorial (ver docs/architecture.md y Confluence). */
+:root {
+  --color-primary: #22553b;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d8ede0;
+  --color-on-primary-container: #0f3824;
+  --color-secondary: #a23e28;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #fbe3dd;
+  --color-on-secondary-container: #6b2212;
+  --color-tertiary: #733c40;
+  --color-error: #ad3221;
+  --color-background: #faf6ef;
+  --color-surface: #faf6ef;
+  --color-surface-bright: #fffdf9;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f5efe4;
+  --color-surface-container: #efe8db;
+  --color-surface-container-high: #e7dfd0;
+  --color-on-surface: #1e1b15;
+  --color-on-surface-variant: #575249;
+  --color-outline: #7a7368;
+  --color-outline-variant: #d8d0c3;
+
+  --font-display: "Crimson Pro", Georgia, serif;
+  --font-body: "Commissioner", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-section: 40px;
+  --page-margin: 20px;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0;
+}
+
+button, input, select {
+  font: inherit;
+}

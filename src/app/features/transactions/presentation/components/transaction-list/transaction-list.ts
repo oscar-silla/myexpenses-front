@@ -14,4 +14,12 @@ export class TransactionList {
   protected signedAmountLabel(transaction: Transaction): string {
     return formatCurrency(transaction.signedAmount.amount, transaction.signedAmount.currency);
   }
+
+  protected shortDate(transaction: Transaction): string {
+    const date = new Date(`${transaction.date}T00:00:00`);
+    return new Intl.DateTimeFormat('es-ES', {
+      day: 'numeric',
+      month: 'short',
+    }).format(date);
+  }
 }

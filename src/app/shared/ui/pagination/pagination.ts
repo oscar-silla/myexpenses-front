@@ -15,7 +15,7 @@ import { Component, computed, input, output } from '@angular/core';
     </nav>
   `,
   styles: `
-    .pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1rem 0; }
+    .pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-md); padding: var(--space-md) 0; color: var(--color-on-surface-variant); } .pagination button { border: 1px solid var(--color-outline-variant); background: var(--color-surface-container-lowest); color: var(--color-on-surface); border-radius: var(--radius-full); padding: var(--space-xs) var(--space-md); cursor: pointer; } .pagination button:disabled { cursor: not-allowed; opacity: 0.55; }
   `,
 })
 export class Pagination {
