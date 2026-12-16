@@ -1,6 +1,7 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { EmptyState } from '../../../../../shared/ui/empty-state/empty-state';
 import { Pagination } from '../../../../../shared/ui/pagination/pagination';
+import { formatCurrency } from '../../../../../shared/util/format-currency';
 import { TransactionsFacade } from '../../../application/facades/transactions.facade';
 import { TransactionType } from '../../../domain/models/transaction.model';
 import { CategoryBreakdown } from '../../components/category-breakdown/category-breakdown';
@@ -16,11 +17,41 @@ import { TransactionList } from '../../components/transaction-list/transaction-l
 })
 export class TransactionsPage implements OnInit {
   protected readonly facade = inject(TransactionsFacade);
+  protected readonly formatCurrency = formatCurrency;
+
+  /** Buscador y categoría filtran en cliente sobre la página cargada. */
+  protected readonly search = signal('');
+  protected readonly categoryCode = signal('');
 
   /** Mes seleccionado (yyyy-MM) o vacío si se usa el mes actual del back. */
   protected readonly selectedMonth = computed(() => {
     const period = this.facade.period();
     return period?.kind === 'month' ? period.yearMonth : '';
+  });
+
+  protected readonly categories = computed(() => {
+    const groups = this.facade.breakdown()?.groups ?? [];
+    const byCode = new Map<string, string>();
+    for (const group of groups) {
+      for (const category of group.categories) {
+        byCode.set(category.code, category.name);
+      }
+    }
+    return [...byCode].map(([code, name]) => ({ code, name }));
+  });
+
+  protected readonly visibleTransactions = computed(() => {
+    const search = this.search().trim().toLowerCase();
+    return (this.facade.page()?.items ?? []).filter((transaction) => {
+      if (this.categoryCode() && transaction.category.code !== this.categoryCode()) {
+        return false;
+      }
+      return (
+        !search ||
+        transaction.description.toLowerCase().includes(search) ||
+        transaction.category.name.toLowerCase().includes(search)
+      );
+    });
   });
 
   ngOnInit(): void {
@@ -32,8 +63,16 @@ export class TransactionsPage implements OnInit {
     void this.facade.selectPeriod(yearMonth ? { kind: 'month', yearMonth } : undefined);
   }
 
-  protected onTypeChange(value: string): void {
-    void this.facade.selectType(value === '' ? undefined : (value as TransactionType));
+  protected setTypeFilter(type: TransactionType | undefined): void {
+    void this.facade.selectType(type);
+  }
+
+  protected onSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onCategory(event: Event): void {
+    this.categoryCode.set((event.target as HTMLSelectElement).value);
   }
 
   protected onPageChange(page: number): void {

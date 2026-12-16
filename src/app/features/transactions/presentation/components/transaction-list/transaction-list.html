@@ -1,10 +1,11 @@
 <ul class="transaction-list">
   @for (transaction of transactions(); track transaction.id) {
     <li class="transaction-row">
+      <span class="transaction-date">{{ shortDate(transaction) }}</span>
       <span class="transaction-dot" [style.background-color]="transaction.category.color"></span>
-      <span class="transaction-description">
-        {{ transaction.description }}
-        <small class="transaction-meta">{{ transaction.category.name }} · {{ transaction.date }}</small>
+      <span class="transaction-main">
+        <span class="transaction-description">{{ transaction.description }}</span>
+        <span class="transaction-category">{{ transaction.category.name }}</span>
       </span>
       <span
         class="transaction-amount"
@@ -12,6 +13,10 @@
         [class.expense]="transaction.type === 'EXPENSE'"
       >
         {{ signedAmountLabel(transaction) }}
+      </span>
+      <span class="transaction-actions">
+        <button type="button" disabled title="Disponible cuando exista la pantalla Editar">Editar</button>
+        <button type="button" disabled title="Disponible cuando exista la pantalla Editar">Eliminar</button>
       </span>
     </li>
   }

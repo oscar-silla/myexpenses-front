@@ -1,8 +1,34 @@
 <section class="transactions-page">
-  <h1>Transacciones</h1>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Libro diario · Diciembre 2026</p>
+      <h1>Movimientos</h1>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="button button-primary" disabled title="Disponible cuando exista la pantalla Registrar">
+        Añadir ingreso
+      </button>
+      <button type="button" class="button button-secondary" disabled title="Disponible cuando exista la pantalla Registrar">
+        Añadir gasto
+      </button>
+    </div>
+  </header>
 
   <div class="filters">
-    <label>
+    <input
+      type="search"
+      class="search"
+      placeholder="Buscar por descripción o categoría..."
+      aria-label="Buscar por descripción o categoría"
+      (input)="onSearch($event)"
+    />
+    <select class="category" aria-label="Categoría" (change)="onCategory($event)">
+      <option value="">Todas las categorías</option>
+      @for (category of categories(); track category.code) {
+        <option [value]="category.code">{{ category.name }}</option>
+      }
+    </select>
+    <label class="month">
       Mes
       <input
         type="month"
@@ -10,34 +36,39 @@
         (change)="onMonthChange($any($event.target).value)"
       />
     </label>
-    <label>
-      Tipo
-      <select (change)="onTypeChange($any($event.target).value)">
-        <option value="">Todos</option>
-        <option value="INCOME">Ingresos</option>
-        <option value="EXPENSE">Gastos</option>
-      </select>
-    </label>
+    <div class="type-filter" role="group" aria-label="Tipo de movimiento">
+      <button type="button" [class.is-active]="!facade.type()" (click)="setTypeFilter(undefined)">Todos</button>
+      <button type="button" [class.is-active]="facade.type() === 'INCOME'" (click)="setTypeFilter('INCOME')">Ingresos</button>
+      <button type="button" [class.is-active]="facade.type() === 'EXPENSE'" (click)="setTypeFilter('EXPENSE')">Gastos</button>
+    </div>
   </div>
 
   @if (facade.error()) {
     <p class="error">{{ facade.error() }}</p>
   } @else {
     @if (facade.summary(); as summary) {
-      <p class="period">Del {{ summary.period.from }} al {{ summary.period.to }}</p>
+      <p class="summary">
+        {{ visibleTransactions().length }} movimientos mostrados ·
+        Balance del periodo:
+        <strong>{{ formatCurrency(summary.balance.amount, summary.balance.currency) }}</strong>
+        <span class="period">(del {{ summary.period.from }} al {{ summary.period.to }})</span>
+      </p>
       <app-period-summary [summary]="summary" />
     }
+    <p class="help">
+      Pulsa en editar para modificar importe, categoría o fecha, o en eliminar
+      para borrar un movimiento con confirmación.
+    </p>
 
     @if (facade.breakdown(); as breakdown) {
       <app-category-breakdown [breakdown]="breakdown" />
     }
 
     @if (facade.page(); as page) {
-      <h2>Movimientos</h2>
-      @if (page.items.length === 0) {
+      @if (visibleTransactions().length === 0) {
         <app-empty-state message="No hay transacciones en este periodo." />
       } @else {
-        <app-transaction-list [transactions]="page.items" />
+        <app-transaction-list [transactions]="visibleTransactions()" />
         <app-pagination
           [page]="page.page"
           [totalPages]="page.totalPages"

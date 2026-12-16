@@ -23,9 +23,9 @@ import { Money } from '../../../domain/models/money';
     </dl>
   `,
   styles: `
-    .period-summary { display: flex; gap: 2rem; margin: 0 0 1.5rem; }
-    .period-summary dt { color: #575249; }
-    .period-summary dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .period-summary { display: flex; flex-wrap: wrap; gap: var(--space-xl); margin: 0; padding: var(--space-lg); background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); }
+    .period-summary dt { color: var(--color-on-surface-variant); }
+    .period-summary dd { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
   `,
 })
 export class PeriodSummary {
