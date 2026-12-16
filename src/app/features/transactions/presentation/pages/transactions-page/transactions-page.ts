@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { EmptyState } from '../../../../../shared/ui/empty-state/empty-state';
 import { Pagination } from '../../../../../shared/ui/pagination/pagination';
 import { formatCurrency } from '../../../../../shared/util/format-currency';
@@ -11,7 +12,7 @@ import { TransactionList } from '../../components/transaction-list/transaction-l
 /** Componente contenedor: conecta la fachada con la vista. */
 @Component({
   selector: 'app-transactions-page',
-  imports: [CategoryBreakdown, EmptyState, Pagination, PeriodSummary, TransactionList],
+  imports: [CategoryBreakdown, EmptyState, Pagination, PeriodSummary, RouterLink, TransactionList],
   templateUrl: './transactions-page.html',
   styleUrl: './transactions-page.css',
 })

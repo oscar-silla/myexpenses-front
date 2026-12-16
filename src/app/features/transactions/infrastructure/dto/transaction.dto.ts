@@ -32,3 +32,12 @@ export interface TransactionPageDto {
   totalElements: number;
   totalPages: number;
 }
+
+/** Cuerpo de POST /transactions. `date` ausente = hoy (Europe/Madrid). */
+export interface CreateTransactionRequestDto {
+  type: TransactionTypeDto;
+  amount: number;
+  categoryCode: string;
+  description: string;
+  date?: string;
+}

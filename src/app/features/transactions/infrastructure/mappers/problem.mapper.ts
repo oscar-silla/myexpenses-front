@@ -1,0 +1,53 @@
+import {
+  CreateTransactionError,
+  FieldErrors,
+  NewTransactionField,
+} from '../../domain/models/create-transaction-error.model';
+
+/** Mensajes en español por campo; el texto del back (inglés) no se muestra. */
+const FIELD_MESSAGES: Readonly<Record<NewTransactionField, string>> = {
+  type: 'El tipo de movimiento no es válido.',
+  amount: 'El importe debe estar entre 0,01 y 999.999.999,99.',
+  categoryCode: 'Selecciona una categoría válida.',
+  description: 'La descripción es obligatoria y admite hasta 60 caracteres.',
+  date: 'La fecha no es válida.',
+};
+
+const VALIDATION_CODES = new Set(['VALIDATION_ERROR', 'INVALID_AMOUNT', 'INVALID_DESCRIPTION']);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isField(value: unknown): value is NewTransactionField {
+  return typeof value === 'string' && Object.hasOwn(FIELD_MESSAGES, value);
+}
+
+/**
+ * Traduce la respuesta de error de POST /transactions (Problem) a un error
+ * de dominio. Defensivo: cuerpo nulo, HTML o sin `code` => `unknown`.
+ */
+export function problemToCreateTransactionError(status: number, body: unknown): CreateTransactionError {
+  const problem = isRecord(body) ? body : {};
+  const code = typeof problem['code'] === 'string' ? problem['code'] : '';
+
+  if (code === 'CATEGORY_NOT_FOUND') {
+    return { kind: 'category-not-found' };
+  }
+  if (VALIDATION_CODES.has(code) && status === 400) {
+    const fieldErrors: Partial<Record<NewTransactionField, string>> = {};
+    const errors = Array.isArray(problem['errors']) ? problem['errors'] : [];
+    for (const entry of errors) {
+      if (isRecord(entry) && isField(entry['field'])) {
+        fieldErrors[entry['field']] = FIELD_MESSAGES[entry['field']];
+      }
+    }
+    if (code === 'INVALID_AMOUNT') {
+      fieldErrors.amount = FIELD_MESSAGES.amount;
+    } else if (code === 'INVALID_DESCRIPTION') {
+      fieldErrors.description = FIELD_MESSAGES.description;
+    }
+    return { kind: 'validation', fieldErrors: fieldErrors as FieldErrors };
+  }
+  return { kind: 'unknown' };
+}

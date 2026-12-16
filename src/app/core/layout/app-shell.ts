@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 /**
  * Shell editorial: barra lateral en escritorio y barra inferior en móvil.
- * Solo Movimientos tiene ruta real de momento; el resto de destinos se
+ * Movimientos y Registrar tienen ruta real; el resto de destinos se
  * muestran inactivos hasta que existan sus pantallas.
  */
 @Component({
