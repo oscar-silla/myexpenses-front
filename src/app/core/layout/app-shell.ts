@@ -3,8 +3,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 /**
  * Shell editorial: barra lateral en escritorio y barra inferior en móvil.
- * Movimientos y Registrar tienen ruta real; el resto de destinos se
- * muestran inactivos hasta que existan sus pantallas.
+ * Movimientos, Registrar y Categorías tienen ruta real; Resumen se
+ * muestra inactivo hasta que exista su pantalla.
  */
 @Component({
   selector: 'app-shell',

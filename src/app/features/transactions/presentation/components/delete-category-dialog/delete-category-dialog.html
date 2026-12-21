@@ -1,0 +1,23 @@
+<div class="delete-dialog" role="alertdialog" aria-labelledby="delete-category-title">
+  <h2 id="delete-category-title">Eliminar categoría</h2>
+  @if (stage() === 'confirm') {
+    <p>¿Eliminar la categoría «{{ category().name }}»?</p>
+  } @else {
+    <p>
+      La categoría «{{ category().name }}» tiene movimientos asociados. Si continúas, se
+      eliminarán también <strong>todos sus movimientos</strong>, de cualquier periodo. Esta
+      acción es irreversible y cambiará los totales de los meses afectados.
+    </p>
+  }
+  <div class="actions">
+    <button type="button" class="button button-ghost" (click)="dismiss.emit()">Cancelar</button>
+    <button
+      type="button"
+      class="button button-danger"
+      [disabled]="submitting()"
+      (click)="confirm.emit()"
+    >
+      {{ submitting() ? 'Eliminando…' : stage() === 'in-use' ? 'Eliminar categoría y movimientos' : 'Eliminar categoría' }}
+    </button>
+  </div>
+</div>
