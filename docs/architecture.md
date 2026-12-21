@@ -73,15 +73,27 @@ su OpenAPI (`/api/v1`):
   `description` (1-60) y `date` opcional (yyyy-MM-dd; si falta el back usa
   hoy en Europe/Madrid y el front la omite). Responde 201 con la
   `Transaction` creada.
-- `GET /categories?type=` devuelve `{ items: Category[] }` (`code`, `name`,
-  `type`, `color`). El mapper sustituye colores que no cumplan `#RRGGBB`
-  por un neutro (anti inyeccion CSS). El catalogo vive dentro de
-  `features/transactions` (solo lectura; si hubiera CRUD se extraeria).
+- `GET /categories` acepta `type` y periodo (`yearMonth` o `from`+`to`, mes
+  actual por defecto) y devuelve `{ items: Category[] }` (`code`, `name`,
+  `type`, `color`, mas `transactionCount`, `total` y `currency` del periodo).
+  El mapper sustituye colores que no cumplan `#RRGGBB` por un neutro (anti
+  inyeccion CSS) y trata actividad ausente o no numerica como cero. El
+  catalogo y su gestion viven dentro de `features/transactions`.
+- Gestion de categorias: `POST /categories` (`name`, `type`, `color`; el
+  `code` opaco lo genera el servidor), `PATCH /categories/{type}/{code}`
+  (`name` y/o `color`; tipo y `code` inmutables) y
+  `DELETE /categories/{type}/{code}` (con `?deleteTransactions=true` borra
+  tambien los movimientos). Errores por `code` estable:
+  `CATEGORY_ALREADY_EXISTS` 409, `CATEGORY_NOT_FOUND` 404,
+  `CATEGORY_IN_USE` 409 y `VALIDATION_ERROR` 400 con errores por campo;
+  `problem.mapper` los traduce a `CategoryError` y el puerto lanza
+  `CategoryException`. El conteo de actividad es del periodo, no historico:
+  la confirmacion de borrado no promete una cifra total.
 - Errores `application/problem+json` (RFC 9457): `status`, `code` estable y
   `errors[{field, message}]`. `problem.mapper` los traduce a
   `CreateTransactionError` (`validation` con errores por campo en espanol
   para `VALIDATION_ERROR`/`INVALID_AMOUNT`/`INVALID_DESCRIPTION` con 400,
-  `category-not-found` para `CATEGORY_NOT_FOUND` 422, `unknown` para 5xx,
+  `category-not-found` para `CATEGORY_NOT_FOUND` (404; antes 422, se discrimina por `code`), `unknown` para 5xx,
   red o cuerpos que no sean Problem). El puerto lanza
   `CreateTransactionException`; la presentacion nunca ve `HttpErrorResponse`.
 - Saldo estimado de "Registrar": `GET /transactions/summary?yearMonth=` del
@@ -97,3 +109,5 @@ fachada:
 - `/transactions` -> `TransactionsPage` + `TransactionsFacade`.
 - `/transactions/new` (lazy, acepta `?type=INCOME|EXPENSE`) ->
   `RegisterTransactionPage` + `RegisterTransactionFacade`.
+- `/categories` (lazy, `categoriesRoutes` con los mismos puertos compartidos)
+  -> `CategoriesPage` + `CategoriesFacade`.

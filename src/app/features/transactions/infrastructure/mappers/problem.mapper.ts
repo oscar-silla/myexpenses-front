@@ -1,4 +1,10 @@
 import {
+  CategoryError,
+  CategoryField,
+  CategoryFieldErrors,
+} from '../../domain/models/category-error.model';
+
+import {
   CreateTransactionError,
   FieldErrors,
   NewTransactionField,
@@ -13,7 +19,11 @@ const FIELD_MESSAGES: Readonly<Record<NewTransactionField, string>> = {
   date: 'La fecha no es válida.',
 };
 
-const VALIDATION_CODES = new Set(['VALIDATION_ERROR', 'INVALID_AMOUNT', 'INVALID_DESCRIPTION']);
+const VALIDATION_CODES = new Set([
+  'VALIDATION_ERROR',
+  'INVALID_AMOUNT',
+  'INVALID_DESCRIPTION',
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -27,7 +37,10 @@ function isField(value: unknown): value is NewTransactionField {
  * Traduce la respuesta de error de POST /transactions (Problem) a un error
  * de dominio. Defensivo: cuerpo nulo, HTML o sin `code` => `unknown`.
  */
-export function problemToCreateTransactionError(status: number, body: unknown): CreateTransactionError {
+export function problemToCreateTransactionError(
+  status: number,
+  body: unknown,
+): CreateTransactionError {
   const problem = isRecord(body) ? body : {};
   const code = typeof problem['code'] === 'string' ? problem['code'] : '';
 
@@ -50,4 +63,57 @@ export function problemToCreateTransactionError(status: number, body: unknown): 
     return { kind: 'validation', fieldErrors: fieldErrors as FieldErrors };
   }
   return { kind: 'unknown' };
+}
+
+/** Mensajes en español por campo de categoría; el texto del back no se muestra. */
+const CATEGORY_FIELD_MESSAGES: Readonly<Record<CategoryField, string>> = {
+  name: 'El nombre es obligatorio y admite hasta 60 caracteres.',
+  type: 'El tipo de categoría no es válido.',
+  color: 'El color debe tener formato #RRGGBB.',
+};
+
+function isCategoryField(value: unknown): value is CategoryField {
+  return (
+    typeof value === 'string' && Object.hasOwn(CATEGORY_FIELD_MESSAGES, value)
+  );
+}
+
+/**
+ * Traduce la respuesta de error de la gestión de categorías (Problem) a un
+ * error de dominio, discriminando por `code` estable, no por el status.
+ * Defensivo: cuerpo nulo, HTML o sin `code` => `unknown`.
+ */
+export function problemToCategoryError(
+  status: number,
+  body: unknown,
+): CategoryError {
+  const problem = isRecord(body) ? body : {};
+  const code = typeof problem['code'] === 'string' ? problem['code'] : '';
+
+  switch (code) {
+    case 'CATEGORY_ALREADY_EXISTS':
+      return { kind: 'already-exists' };
+    case 'CATEGORY_NOT_FOUND':
+      return { kind: 'not-found' };
+    case 'CATEGORY_IN_USE':
+      return { kind: 'in-use' };
+    case 'VALIDATION_ERROR': {
+      if (status !== 400) {
+        return { kind: 'unknown' };
+      }
+      const fieldErrors: Partial<Record<CategoryField, string>> = {};
+      const errors = Array.isArray(problem['errors']) ? problem['errors'] : [];
+      for (const entry of errors) {
+        if (isRecord(entry) && isCategoryField(entry['field'])) {
+          fieldErrors[entry['field']] = CATEGORY_FIELD_MESSAGES[entry['field']];
+        }
+      }
+      return {
+        kind: 'validation',
+        fieldErrors: fieldErrors as CategoryFieldErrors,
+      };
+    }
+    default:
+      return { kind: 'unknown' };
+  }
 }
