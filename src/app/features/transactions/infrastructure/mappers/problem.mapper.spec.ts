@@ -1,3 +1,5 @@
+import { problemToCategoryError } from './problem.mapper';
+
 import { problemToCreateTransactionError } from './problem.mapper';
 
 describe('problemToCreateTransactionError', () => {
@@ -107,5 +109,43 @@ describe('problemToCreateTransactionError', () => {
 
   it('un 404 con code desconocido => unknown', () => {
     expect(problemToCreateTransactionError(404, { code: 'NOT_FOUND' })).toEqual({ kind: 'unknown' });
+  });
+});
+
+describe('problemToCategoryError', () => {
+  it('CATEGORY_ALREADY_EXISTS 409 => already-exists', () => {
+    expect(problemToCategoryError(409, { code: 'CATEGORY_ALREADY_EXISTS' })).toEqual({
+      kind: 'already-exists',
+    });
+  });
+
+  it('CATEGORY_NOT_FOUND 404 => not-found', () => {
+    expect(problemToCategoryError(404, { code: 'CATEGORY_NOT_FOUND' })).toEqual({
+      kind: 'not-found',
+    });
+  });
+
+  it('CATEGORY_IN_USE 409 => in-use', () => {
+    expect(problemToCategoryError(409, { code: 'CATEGORY_IN_USE' })).toEqual({ kind: 'in-use' });
+  });
+
+  it('VALIDATION_ERROR con errors[] devuelve errores por campo en español', () => {
+    const result = problemToCategoryError(400, {
+      code: 'VALIDATION_ERROR',
+      errors: [{ field: 'name', message: 'size must be between 1 and 60' }],
+    });
+    expect(result.kind).toBe('validation');
+    if (result.kind === 'validation') {
+      expect(result.fieldErrors.name).toContain('60');
+      expect(result.fieldErrors.name).not.toContain('size must');
+    }
+  });
+
+  it('ignora campos desconocidos y cuerpos no Problem', () => {
+    expect(
+      problemToCategoryError(400, { code: 'VALIDATION_ERROR', errors: [{ field: 'x' }] }),
+    ).toEqual({ kind: 'validation', fieldErrors: {} });
+    expect(problemToCategoryError(500, null)).toEqual({ kind: 'unknown' });
+    expect(problemToCategoryError(0, new ProgressEvent('error'))).toEqual({ kind: 'unknown' });
   });
 });

@@ -1,0 +1,71 @@
+<form class="category-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <h2 id="category-form-title">{{ isEdit() ? 'Modificar categoría' : 'Nueva categoría' }}</h2>
+
+  <label class="field">
+    <span>Nombre de la categoría</span>
+    <input
+      type="text"
+      formControlName="name"
+      [maxlength]="nameMaxLength"
+      placeholder="Ej. Salud, Educación, Suscripciones"
+      autocomplete="off"
+      [attr.aria-invalid]="nameError() ? 'true' : null"
+      [attr.aria-describedby]="nameError() ? 'category-name-error' : null"
+    />
+    @if (nameError(); as error) {
+      <span class="field-error" id="category-name-error" role="alert">{{ error }}</span>
+    }
+  </label>
+
+  <fieldset class="field">
+    <legend>Tipo</legend>
+    <div class="type-toggle" role="group" aria-label="Tipo de categoría">
+      <button
+        type="button"
+        [class.is-active]="form.controls.type.value === 'EXPENSE'"
+        [disabled]="isEdit()"
+        (click)="form.controls.type.setValue('EXPENSE')"
+      >
+        Gasto
+      </button>
+      <button
+        type="button"
+        [class.is-active]="form.controls.type.value === 'INCOME'"
+        [disabled]="isEdit()"
+        (click)="form.controls.type.setValue('INCOME')"
+      >
+        Ingreso
+      </button>
+    </div>
+    @if (isEdit()) {
+      <span class="field-help">El tipo no se puede cambiar.</span>
+    }
+  </fieldset>
+
+  <fieldset class="field">
+    <legend>Color en gráficos</legend>
+    <div class="palette">
+      @for (color of palette; track color) {
+        <button
+          type="button"
+          class="swatch"
+          [class.is-selected]="isSelectedColor(color)"
+          [style.background-color]="color"
+          [attr.aria-label]="'Color ' + color"
+          [attr.aria-pressed]="isSelectedColor(color)"
+          (click)="selectColor(color)"
+        ></button>
+      }
+    </div>
+    @if (fieldErrors().color; as error) {
+      <span class="field-error" role="alert">{{ error }}</span>
+    }
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" class="button button-ghost" (click)="dismiss.emit()">Cancelar</button>
+    <button type="submit" class="button button-primary" [disabled]="submitting()">
+      {{ submitting() ? 'Guardando…' : 'Guardar categoría' }}
+    </button>
+  </div>
+</form>

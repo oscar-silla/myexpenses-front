@@ -1,0 +1,124 @@
+<section class="categories-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Organización</p>
+      <h1>Gestión de categorías</h1>
+    </div>
+    <button type="button" class="button button-primary" (click)="openCreate()">
+      Añadir categoría
+    </button>
+  </header>
+
+  <div class="filters">
+    <div class="type-filter" role="group" aria-label="Tipo de categoría">
+      <button
+        type="button"
+        [class.is-active]="facade.type() === 'EXPENSE'"
+        (click)="selectType('EXPENSE')"
+      >
+        Gastos ({{ facade.expenseCount() }})
+      </button>
+      <button
+        type="button"
+        [class.is-active]="facade.type() === 'INCOME'"
+        (click)="selectType('INCOME')"
+      >
+        Ingresos ({{ facade.incomeCount() }})
+      </button>
+    </div>
+    <label class="month">
+      Mes
+      <input
+        type="month"
+        [value]="selectedMonth()"
+        (change)="onMonthChange($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  @if (facade.formError() && !formOpen() && !deleting()) {
+    <p class="error" role="alert">{{ facade.formError() }}</p>
+  }
+
+  @if (formOpen()) {
+    <app-modal labelledBy="category-form-title" (dismiss)="closeForm()">
+      <app-category-form
+        [category]="editing()"
+        [initialType]="facade.type()"
+        [fieldErrors]="facade.fieldErrors()"
+        [submitting]="facade.submitting()"
+        (save)="onSave($event)"
+        (dismiss)="closeForm()"
+      />
+      @if (facade.formError(); as formError) {
+        <p class="error" role="alert">{{ formError }}</p>
+      }
+    </app-modal>
+  }
+
+  @if (deleting(); as category) {
+    <app-modal labelledBy="delete-category-title" (dismiss)="closeDelete()">
+      <app-delete-category-dialog
+        [category]="category"
+        [stage]="deleteStage()"
+        [submitting]="facade.submitting()"
+        (confirm)="onConfirmDelete()"
+        (dismiss)="closeDelete()"
+      />
+      @if (facade.formError(); as formError) {
+        <p class="error" role="alert">{{ formError }}</p>
+      }
+    </app-modal>
+  }
+
+  @if (facade.error()) {
+    <p class="error" role="alert">{{ facade.error() }}</p>
+  } @else if (facade.loading() && facade.activities().length === 0) {
+    <p>Cargando categorías…</p>
+  } @else if (facade.visibleActivities().length === 0) {
+    <app-empty-state
+      [message]="
+        facade.type() === 'EXPENSE'
+          ? 'No hay categorías de gasto todavía.'
+          : 'No hay categorías de ingreso todavía.'
+      "
+    />
+  } @else {
+    <div class="grid">
+      @for (activity of facade.visibleActivities(); track activity.category.code) {
+        <article class="card">
+          <div class="card-main">
+            <span
+              class="dot"
+              [style.background-color]="activity.category.color"
+              aria-hidden="true"
+            ></span>
+            <div class="card-text">
+              <h2>{{ activity.category.name }}</h2>
+              <span class="activity">{{ activityLabel(activity) }}</span>
+            </div>
+            <span
+              class="badge"
+              [class.badge-income]="activity.category.type === 'INCOME'"
+              [class.badge-expense]="activity.category.type === 'EXPENSE'"
+            >
+              {{ activity.category.type === 'INCOME' ? 'Ingreso' : 'Gasto' }}
+            </span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="button button-ghost" (click)="openEdit(activity.category)">
+              Modificar
+            </button>
+            <button
+              type="button"
+              class="button button-ghost button-delete"
+              (click)="openDelete(activity.category)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

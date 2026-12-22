@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
+import { CategoriesFacade } from '../application/facades/categories.facade';
 import { RegisterTransactionFacade } from '../application/facades/register-transaction.facade';
 import { TransactionsFacade } from '../application/facades/transactions.facade';
+import { CreateCategoryUseCase } from '../application/use-cases/create-category.use-case';
 import { CreateTransactionUseCase } from '../application/use-cases/create-transaction.use-case';
+import { DeleteCategoryUseCase } from '../application/use-cases/delete-category.use-case';
 import { GetCategoryBreakdownUseCase } from '../application/use-cases/get-category-breakdown.use-case';
 import { GetPeriodSummaryUseCase } from '../application/use-cases/get-period-summary.use-case';
 import { GetTransactionsUseCase } from '../application/use-cases/get-transactions.use-case';
 import { ListCategoriesUseCase } from '../application/use-cases/list-categories.use-case';
+import { ListCategoryActivityUseCase } from '../application/use-cases/list-category-activity.use-case';
+import { UpdateCategoryUseCase } from '../application/use-cases/update-category.use-case';
 import { CategoriesRepository } from '../domain/ports/categories-repository.port';
 import { TransactionStatisticsRepository } from '../domain/ports/transaction-statistics-repository.port';
 import { TransactionsRepository } from '../domain/ports/transactions-repository.port';
@@ -19,41 +24,73 @@ import { TransactionsPage } from './pages/transactions-page/transactions-page';
  * del dominio con su adaptador de infraestructura. La ruta padre aporta
  * los puertos y casos de uso compartidos; cada pantalla aporta su fachada.
  */
+const featureProviders = [
+  { provide: TransactionsRepository, useClass: HttpTransactionsRepository },
+  {
+    provide: TransactionStatisticsRepository,
+    useClass: HttpTransactionStatisticsRepository,
+  },
+  { provide: CategoriesRepository, useClass: HttpCategoriesRepository },
+  {
+    provide: GetTransactionsUseCase,
+    useFactory: (repository: TransactionsRepository) =>
+      new GetTransactionsUseCase(repository),
+    deps: [TransactionsRepository],
+  },
+  {
+    provide: CreateTransactionUseCase,
+    useFactory: (repository: TransactionsRepository) =>
+      new CreateTransactionUseCase(repository),
+    deps: [TransactionsRepository],
+  },
+  {
+    provide: GetPeriodSummaryUseCase,
+    useFactory: (repository: TransactionStatisticsRepository) =>
+      new GetPeriodSummaryUseCase(repository),
+    deps: [TransactionStatisticsRepository],
+  },
+  {
+    provide: GetCategoryBreakdownUseCase,
+    useFactory: (repository: TransactionStatisticsRepository) =>
+      new GetCategoryBreakdownUseCase(repository),
+    deps: [TransactionStatisticsRepository],
+  },
+  {
+    provide: ListCategoriesUseCase,
+    useFactory: (repository: CategoriesRepository) =>
+      new ListCategoriesUseCase(repository),
+    deps: [CategoriesRepository],
+  },
+  {
+    provide: ListCategoryActivityUseCase,
+    useFactory: (repository: CategoriesRepository) =>
+      new ListCategoryActivityUseCase(repository),
+    deps: [CategoriesRepository],
+  },
+  {
+    provide: CreateCategoryUseCase,
+    useFactory: (repository: CategoriesRepository) =>
+      new CreateCategoryUseCase(repository),
+    deps: [CategoriesRepository],
+  },
+  {
+    provide: UpdateCategoryUseCase,
+    useFactory: (repository: CategoriesRepository) =>
+      new UpdateCategoryUseCase(repository),
+    deps: [CategoriesRepository],
+  },
+  {
+    provide: DeleteCategoryUseCase,
+    useFactory: (repository: CategoriesRepository) =>
+      new DeleteCategoryUseCase(repository),
+    deps: [CategoriesRepository],
+  },
+];
+
 export const transactionsRoutes: Routes = [
   {
     path: '',
-    providers: [
-      { provide: TransactionsRepository, useClass: HttpTransactionsRepository },
-      { provide: TransactionStatisticsRepository, useClass: HttpTransactionStatisticsRepository },
-      { provide: CategoriesRepository, useClass: HttpCategoriesRepository },
-      {
-        provide: GetTransactionsUseCase,
-        useFactory: (repository: TransactionsRepository) => new GetTransactionsUseCase(repository),
-        deps: [TransactionsRepository],
-      },
-      {
-        provide: CreateTransactionUseCase,
-        useFactory: (repository: TransactionsRepository) => new CreateTransactionUseCase(repository),
-        deps: [TransactionsRepository],
-      },
-      {
-        provide: GetPeriodSummaryUseCase,
-        useFactory: (repository: TransactionStatisticsRepository) =>
-          new GetPeriodSummaryUseCase(repository),
-        deps: [TransactionStatisticsRepository],
-      },
-      {
-        provide: GetCategoryBreakdownUseCase,
-        useFactory: (repository: TransactionStatisticsRepository) =>
-          new GetCategoryBreakdownUseCase(repository),
-        deps: [TransactionStatisticsRepository],
-      },
-      {
-        provide: ListCategoriesUseCase,
-        useFactory: (repository: CategoriesRepository) => new ListCategoriesUseCase(repository),
-        deps: [CategoriesRepository],
-      },
-    ],
+    providers: featureProviders,
     children: [
       {
         path: 'new',
@@ -67,6 +104,24 @@ export const transactionsRoutes: Routes = [
         path: '',
         component: TransactionsPage,
         providers: [TransactionsFacade],
+      },
+    ],
+  },
+];
+
+/** Ruta de "Gestión de categorías" (/categories), con los mismos puertos compartidos. */
+export const categoriesRoutes: Routes = [
+  {
+    path: '',
+    providers: featureProviders,
+    children: [
+      {
+        path: '',
+        providers: [CategoriesFacade],
+        loadComponent: () =>
+          import('./pages/categories-page/categories-page').then(
+            (m) => m.CategoriesPage,
+          ),
       },
     ],
   },
