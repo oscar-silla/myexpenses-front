@@ -1,0 +1,18 @@
+<div class="modal-layer">
+  <button
+    type="button"
+    class="modal-scrim"
+    tabindex="-1"
+    aria-label="Cerrar"
+    (click)="dismiss.emit()"
+  ></button>
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="labelledBy()"
+  >
+    <ng-content />
+  </div>
+</div>

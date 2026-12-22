@@ -76,4 +76,39 @@ describe('CategoriesPage', () => {
     expect(facade.delete).toHaveBeenCalledWith(expense, false);
     expect(host.textContent).toContain('todos sus movimientos');
   });
+
+  it('modificar abre un diálogo modal y cancelar lo cierra', async () => {
+    const { fixture, host } = await render();
+    const edit = [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+      (button) => button.textContent?.trim() === 'Modificar',
+    )!;
+    edit.click();
+    fixture.detectChanges();
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(host.textContent).toContain('Modificar categoría');
+
+    const cancel = [...host.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (button) => button.textContent?.trim() === 'Cancelar',
+    )!;
+    cancel.click();
+    fixture.detectChanges();
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('el diálogo de eliminar se cierra al borrar con éxito', async () => {
+    const { fixture, host, facade } = await render();
+    facade.delete.mockResolvedValueOnce('deleted' as never);
+    [...host.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.trim() === 'Eliminar')!
+      .click();
+    fixture.detectChanges();
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+
+    [...host.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')]
+      .find((button) => button.textContent?.trim() === 'Eliminar categoría')!
+      .click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+  });
 });

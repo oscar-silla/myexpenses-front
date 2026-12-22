@@ -41,7 +41,7 @@
   }
 
   @if (formOpen()) {
-    <div class="panel">
+    <app-modal labelledBy="category-form-title" (dismiss)="closeForm()">
       <app-category-form
         [category]="editing()"
         [initialType]="facade.type()"
@@ -53,11 +53,11 @@
       @if (facade.formError(); as formError) {
         <p class="error" role="alert">{{ formError }}</p>
       }
-    </div>
+    </app-modal>
   }
 
   @if (deleting(); as category) {
-    <div class="panel">
+    <app-modal labelledBy="delete-category-title" (dismiss)="closeDelete()">
       <app-delete-category-dialog
         [category]="category"
         [stage]="deleteStage()"
@@ -68,7 +68,7 @@
       @if (facade.formError(); as formError) {
         <p class="error" role="alert">{{ formError }}</p>
       }
-    </div>
+    </app-modal>
   }
 
   @if (facade.error()) {

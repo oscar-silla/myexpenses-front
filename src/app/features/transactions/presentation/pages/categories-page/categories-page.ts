@@ -6,6 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { Modal } from '../../../../../shared/ui/modal/modal';
 import { EmptyState } from '../../../../../shared/ui/empty-state/empty-state';
 import { formatCurrency } from '../../../../../shared/util/format-currency';
 import { CategoriesFacade } from '../../../application/facades/categories.facade';
@@ -21,7 +22,7 @@ import { DeleteCategoryDialog } from '../../components/delete-category-dialog/de
 /** Componente contenedor de "Gestión de categorías": conecta la fachada con la vista. */
 @Component({
   selector: 'app-categories-page',
-  imports: [CategoryForm, DeleteCategoryDialog, EmptyState],
+  imports: [CategoryForm, DeleteCategoryDialog, EmptyState, Modal],
   templateUrl: './categories-page.html',
   styleUrl: './categories-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

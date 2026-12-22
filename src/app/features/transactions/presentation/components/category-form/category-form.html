@@ -1,5 +1,5 @@
 <form class="category-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-  <h2>{{ isEdit() ? 'Modificar categoría' : 'Nueva categoría' }}</h2>
+  <h2 id="category-form-title">{{ isEdit() ? 'Modificar categoría' : 'Nueva categoría' }}</h2>
 
   <label class="field">
     <span>Nombre de la categoría</span>
