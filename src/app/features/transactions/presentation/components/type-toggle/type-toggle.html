@@ -1,0 +1,20 @@
+<div class="type-toggle" role="group" aria-label="Tipo de movimiento">
+  <button
+    type="button"
+    class="type-toggle__button type-toggle__button--expense"
+    [class.is-active]="type() === 'EXPENSE'"
+    [attr.aria-pressed]="type() === 'EXPENSE'"
+    (click)="typeChange.emit('EXPENSE')"
+  >
+    Gasto
+  </button>
+  <button
+    type="button"
+    class="type-toggle__button type-toggle__button--income"
+    [class.is-active]="type() === 'INCOME'"
+    [attr.aria-pressed]="type() === 'INCOME'"
+    (click)="typeChange.emit('INCOME')"
+  >
+    Ingreso
+  </button>
+</div>

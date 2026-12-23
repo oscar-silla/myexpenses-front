@@ -41,3 +41,12 @@ export interface CreateTransactionRequestDto {
   description: string;
   date?: string;
 }
+
+/** Cuerpo de PUT /transactions/{id}. Todos los campos son obligatorios. */
+export interface UpdateTransactionRequestDto {
+  type: TransactionTypeDto;
+  amount: number;
+  categoryCode: string;
+  description: string;
+  date: string;
+}

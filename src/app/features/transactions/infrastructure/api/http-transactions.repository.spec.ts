@@ -2,6 +2,11 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { CreateTransactionException } from '../../domain/models/create-transaction-error.model';
+import {
+  EditTransactionError,
+  EditTransactionException,
+} from '../../domain/models/edit-transaction-error.model';
+import { TransactionUpdate } from '../../domain/models/transaction-update.model';
 import { Money } from '../../domain/models/money';
 import { NewTransaction } from '../../domain/models/new-transaction.model';
 import { HttpTransactionsRepository } from './http-transactions.repository';
@@ -111,5 +116,101 @@ describe('HttpTransactionsRepository.createTransaction', () => {
     expect(error).toBeInstanceOf(CreateTransactionException);
     expect((error as CreateTransactionException).error).toEqual({ kind: 'unknown' });
     expect(error).not.toBeInstanceOf(HttpErrorResponse);
+  });
+});
+
+describe('HttpTransactionsRepository /transactions/{id}', () => {
+  const url = `${BASE}/transactions/abc`;
+  const update: TransactionUpdate = { ...input, date: '2026-12-11' };
+  let repository: HttpTransactionsRepository;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [HttpTransactionsRepository, provideHttpClient(), provideHttpClientTesting()],
+    });
+    repository = TestBed.inject(HttpTransactionsRepository);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  const operations = {
+    GET: () => repository.getTransaction('abc'),
+    PUT: () => repository.updateTransaction('abc', update),
+    DELETE: () => repository.deleteTransaction('abc'),
+  };
+
+  it('GET devuelve la transacción de dominio', async () => {
+    const promise = repository.getTransaction('abc');
+    const req = http.expectOne(url);
+    expect(req.request.method).toBe('GET');
+    req.flush(createdDto);
+
+    const result = await promise;
+    expect(result.amount.cents).toBe(14230);
+    expect(result.signedAmount.cents).toBe(-14230);
+  });
+
+  it('PUT envía el cuerpo completo y devuelve la transacción actualizada', async () => {
+    const promise = repository.updateTransaction('abc', update);
+    const req = http.expectOne(url);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({
+      type: 'EXPENSE',
+      amount: 142.3,
+      categoryCode: 'GROCERIES',
+      description: 'Compra',
+      date: '2026-12-11',
+    });
+    req.flush({ ...createdDto, description: 'Nueva' });
+
+    await expect(promise).resolves.toMatchObject({ description: 'Nueva' });
+  });
+
+  it('DELETE resuelve con un 204 sin cuerpo', async () => {
+    const promise = repository.deleteTransaction('abc');
+    const req = http.expectOne(url);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+
+    await expect(promise).resolves.toBeFalsy();
+  });
+
+  it('codifica el id en la URL en las tres operaciones', async () => {
+    const id = 'a/../b?x=1#y';
+    const encoded = `${BASE}/transactions/a%2F..%2Fb%3Fx%3D1%23y`;
+
+    const get = repository.getTransaction(id);
+    http.expectOne(encoded).flush(createdDto);
+    const put = repository.updateTransaction(id, update);
+    http.expectOne(encoded).flush(createdDto);
+    const del = repository.deleteTransaction(id);
+    http.expectOne(encoded).flush(null, { status: 204, statusText: 'No Content' });
+
+    await Promise.all([get, put, del]);
+  });
+
+  describe.each(['GET', 'PUT', 'DELETE'] as const)('errores de %s', (method) => {
+    it.each<[number, unknown, EditTransactionError]>([
+      [404, { code: 'TRANSACTION_NOT_FOUND' }, { kind: 'not-found' }],
+      [404, { code: 'CATEGORY_NOT_FOUND' }, { kind: 'category-not-found' }],
+      [400, { code: 'VALIDATION_ERROR' }, { kind: 'validation', fieldErrors: {} }],
+      [500, '<html>boom</html>', { kind: 'unknown' }],
+    ])('%i %j se traduce a error de dominio', async (status, body, expected) => {
+      const promise = operations[method]().catch((error: unknown) => error);
+      http.expectOne(url).flush(body as object, { status, statusText: 'Error' });
+
+      const error = await promise;
+      expect(error).toBeInstanceOf(EditTransactionException);
+      expect((error as EditTransactionException).error).toEqual(expected);
+    });
+
+    it('error de red => unknown', async () => {
+      const promise = operations[method]().catch((error: unknown) => error);
+      http.expectOne(url).error(new ProgressEvent('error'));
+
+      expect(((await promise) as EditTransactionException).error).toEqual({ kind: 'unknown' });
+    });
   });
 });

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { TransactionsFacade } from '../../../application/facades/transactions.facade';
 import { Money } from '../../../domain/models/money';
 import { Transaction, TransactionPage } from '../../../domain/models/transaction.model';
@@ -48,7 +49,10 @@ describe('TransactionsPage', () => {
     };
     await TestBed.configureTestingModule({
       imports: [TransactionsPage],
-      providers: [provideRouter([]), { provide: TransactionsFacade, useValue: facadeStub }],
+      providers: [
+        provideRouter([{ path: 'transactions', component: TransactionsPage }]),
+        { provide: TransactionsFacade, useValue: facadeStub },
+      ],
     }).compileComponents();
   });
 
@@ -78,5 +82,31 @@ describe('TransactionsPage', () => {
 
     expect(income?.getAttribute('href')).toBe('/transactions/new?type=INCOME');
     expect(expense?.getAttribute('href')).toBe('/transactions/new?type=EXPENSE');
+  });
+
+  async function arriveWith(state?: Record<string, unknown>): Promise<HTMLElement> {
+    const harness = await RouterTestingHarness.create();
+    await TestBed.inject(Router).navigate(['/transactions'], { state });
+    harness.detectChanges();
+    return harness.routeNativeElement as HTMLElement;
+  }
+
+  it('muestra el aviso de borrado al llegar con el aviso conocido en el state', async () => {
+    const element = await arriveWith({ notice: 'transaction-deleted' });
+
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Movimiento eliminado.');
+  });
+
+  it.each([
+    undefined,
+    {},
+    { notice: 'otro-aviso' },
+    { notice: '<b>texto inyectado</b>' },
+    { notice: true },
+  ])('no muestra aviso con el state %j', async (state) => {
+    const element = await arriveWith(state);
+
+    expect(element.textContent).not.toContain('Movimiento eliminado');
+    expect(element.textContent).not.toContain('texto inyectado');
   });
 });

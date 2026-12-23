@@ -73,6 +73,16 @@ su OpenAPI (`/api/v1`):
   `description` (1-60) y `date` opcional (yyyy-MM-dd; si falta el back usa
   hoy en Europe/Madrid y el front la omite). Responde 201 con la
   `Transaction` creada.
+- `GET /transactions/{id}` devuelve la `Transaction`; `PUT /transactions/{id}`
+  la reemplaza (`type`, `amount` entre 0,01 y 999999999,99, `categoryCode`,
+  `description` 1-60 y `date`, todos obligatorios; el cuerpo lo genera
+  `transaction-update.mapper`) y responde 200; `DELETE /transactions/{id}`
+  responde 204. El `id` es un UUID: el front lo valida antes de llamar y lo
+  codifica en la URL.
+- `date` (alta y edición) solo admite de 1900-01-01 a 2100-12-31
+  (`DATE_MIN`/`DATE_MAX`); fuera de rango el back responde 400
+  `INVALID_DATE`. Un movimiento antiguo fuera de rango se puede borrar, pero
+  no guardar sin corregir la fecha.
 - `GET /categories` acepta `type` y periodo (`yearMonth` o `from`+`to`, mes
   actual por defecto) y devuelve `{ items: Category[] }` (`code`, `name`,
   `type`, `color`, mas `transactionCount`, `total` y `currency` del periodo).
@@ -96,6 +106,12 @@ su OpenAPI (`/api/v1`):
   `category-not-found` para `CATEGORY_NOT_FOUND` (404; antes 422, se discrimina por `code`), `unknown` para 5xx,
   red o cuerpos que no sean Problem). El puerto lanza
   `CreateTransactionException`; la presentacion nunca ve `HttpErrorResponse`.
+  `INVALID_DATE` (400) se traduce a un error del campo `date` con el rango.
+  En `/transactions/{id}` los 404 se discriminan por `code`:
+  `TRANSACTION_NOT_FOUND` es `not-found` (el movimiento no existe) y
+  `CATEGORY_NOT_FOUND` es un error del campo categoría (se recarga el
+  catálogo); el puerto lanza `EditTransactionException`. El texto de error del
+  back nunca se muestra.
 - Saldo estimado de "Registrar": `GET /transactions/summary?yearMonth=` del
   mes de la fecha elegida (sin fecha valida = mes actual) + importe con
   signo (+ ingreso, - gasto), sumado en centimos por `estimateBalance`.
@@ -109,5 +125,10 @@ fachada:
 - `/transactions` -> `TransactionsPage` + `TransactionsFacade`.
 - `/transactions/new` (lazy, acepta `?type=INCOME|EXPENSE`) ->
   `RegisterTransactionPage` + `RegisterTransactionFacade`.
+- `/transactions/:id/edit` (lazy) -> `EditTransactionPage` +
+  `EditTransactionFacade` y los casos de uso get/update/delete. Con
+  `?confirm=delete` solo abre la confirmación de borrado. Tras borrar vuelve a
+  `/transactions` con el aviso en el `state` de navegación; el listado recarga
+  lista y totales al entrar (no hay caché).
 - `/categories` (lazy, `categoriesRoutes` con los mismos puertos compartidos)
   -> `CategoriesPage` + `CategoriesFacade`.

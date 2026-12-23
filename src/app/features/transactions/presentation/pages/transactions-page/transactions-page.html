@@ -20,6 +20,12 @@
     </div>
   </header>
 
+  @if (deletedNotice) {
+    <p class="notice" role="status">
+      Movimiento eliminado. Los totales y gráficos se han recalculado.
+    </p>
+  }
+
   <div class="filters">
     <input
       type="search"

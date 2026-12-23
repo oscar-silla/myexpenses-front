@@ -9,6 +9,7 @@ import {
   FieldErrors,
   NewTransactionField,
 } from '../../domain/models/create-transaction-error.model';
+import { EditTransactionError } from '../../domain/models/edit-transaction-error.model';
 
 /** Mensajes en español por campo; el texto del back (inglés) no se muestra. */
 const FIELD_MESSAGES: Readonly<Record<NewTransactionField, string>> = {
@@ -16,13 +17,14 @@ const FIELD_MESSAGES: Readonly<Record<NewTransactionField, string>> = {
   amount: 'El importe debe estar entre 0,01 y 999.999.999,99.',
   categoryCode: 'Selecciona una categoría válida.',
   description: 'La descripción es obligatoria y admite hasta 60 caracteres.',
-  date: 'La fecha no es válida.',
+  date: 'La fecha debe estar entre el 01/01/1900 y el 31/12/2100.',
 };
 
 const VALIDATION_CODES = new Set([
   'VALIDATION_ERROR',
   'INVALID_AMOUNT',
   'INVALID_DESCRIPTION',
+  'INVALID_DATE',
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -34,7 +36,7 @@ function isField(value: unknown): value is NewTransactionField {
 }
 
 /**
- * Traduce la respuesta de error de POST /transactions (Problem) a un error
+ * Traduce la respuesta de error de POST o PUT /transactions (Problem) a un error
  * de dominio. Defensivo: cuerpo nulo, HTML o sin `code` => `unknown`.
  */
 export function problemToCreateTransactionError(
@@ -59,10 +61,26 @@ export function problemToCreateTransactionError(
       fieldErrors.amount = FIELD_MESSAGES.amount;
     } else if (code === 'INVALID_DESCRIPTION') {
       fieldErrors.description = FIELD_MESSAGES.description;
+    } else if (code === 'INVALID_DATE') {
+      fieldErrors.date = FIELD_MESSAGES.date;
     }
     return { kind: 'validation', fieldErrors: fieldErrors as FieldErrors };
   }
   return { kind: 'unknown' };
+}
+
+/**
+ * Errores de GET/PUT/DELETE /transactions/{id}. Los 404 se discriminan por
+ * `code`: movimiento inexistente o categoría inexistente.
+ */
+export function problemToEditTransactionError(
+  status: number,
+  body: unknown,
+): EditTransactionError {
+  if (isRecord(body) && body['code'] === 'TRANSACTION_NOT_FOUND') {
+    return { kind: 'not-found' };
+  }
+  return problemToCreateTransactionError(status, body);
 }
 
 /** Mensajes en español por campo de categoría; el texto del back no se muestra. */

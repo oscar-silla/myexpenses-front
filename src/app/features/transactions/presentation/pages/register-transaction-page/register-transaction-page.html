@@ -1,6 +1,6 @@
-<section class="register-page">
-  <header class="register-header">
-    <div class="register-header__title">
+<section class="form-page">
+  <header class="form-header">
+    <div class="form-header__title">
       <a class="back-link" routerLink="/transactions" aria-label="Volver a movimientos">←</a>
       <div>
         <p class="eyebrow">{{ periodLabel }}</p>
@@ -29,26 +29,7 @@
   }
 
   <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-    <div class="type-toggle" role="group" aria-label="Tipo de movimiento">
-      <button
-        type="button"
-        class="type-toggle__button type-toggle__button--expense"
-        [class.is-active]="isExpense()"
-        [attr.aria-pressed]="isExpense()"
-        (click)="selectType('EXPENSE')"
-      >
-        Gasto
-      </button>
-      <button
-        type="button"
-        class="type-toggle__button type-toggle__button--income"
-        [class.is-active]="!isExpense()"
-        [attr.aria-pressed]="!isExpense()"
-        (click)="selectType('INCOME')"
-      >
-        Ingreso
-      </button>
-    </div>
+    <app-type-toggle [type]="facade.type()" (typeChange)="selectType($event)" />
 
     <div class="amount-box">
       <label class="label" for="reg-amount">Importe (€)</label>
@@ -142,6 +123,8 @@
           id="reg-date"
           class="input input--mono"
           type="date"
+          [attr.min]="dateMin"
+          [attr.max]="dateMax"
           formControlName="date"
           [attr.aria-invalid]="errors().date ? true : null"
           [attr.aria-describedby]="errors().date ? 'reg-date-error' : null"

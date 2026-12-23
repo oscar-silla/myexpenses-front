@@ -1,16 +1,20 @@
 import { Routes } from '@angular/router';
 import { CategoriesFacade } from '../application/facades/categories.facade';
+import { EditTransactionFacade } from '../application/facades/edit-transaction.facade';
 import { RegisterTransactionFacade } from '../application/facades/register-transaction.facade';
 import { TransactionsFacade } from '../application/facades/transactions.facade';
 import { CreateCategoryUseCase } from '../application/use-cases/create-category.use-case';
 import { CreateTransactionUseCase } from '../application/use-cases/create-transaction.use-case';
 import { DeleteCategoryUseCase } from '../application/use-cases/delete-category.use-case';
+import { DeleteTransactionUseCase } from '../application/use-cases/delete-transaction.use-case';
 import { GetCategoryBreakdownUseCase } from '../application/use-cases/get-category-breakdown.use-case';
 import { GetPeriodSummaryUseCase } from '../application/use-cases/get-period-summary.use-case';
+import { GetTransactionUseCase } from '../application/use-cases/get-transaction.use-case';
 import { GetTransactionsUseCase } from '../application/use-cases/get-transactions.use-case';
 import { ListCategoriesUseCase } from '../application/use-cases/list-categories.use-case';
 import { ListCategoryActivityUseCase } from '../application/use-cases/list-category-activity.use-case';
 import { UpdateCategoryUseCase } from '../application/use-cases/update-category.use-case';
+import { UpdateTransactionUseCase } from '../application/use-cases/update-transaction.use-case';
 import { CategoriesRepository } from '../domain/ports/categories-repository.port';
 import { TransactionStatisticsRepository } from '../domain/ports/transaction-statistics-repository.port';
 import { TransactionsRepository } from '../domain/ports/transactions-repository.port';
@@ -98,6 +102,34 @@ export const transactionsRoutes: Routes = [
         loadComponent: () =>
           import('./pages/register-transaction-page/register-transaction-page').then(
             (m) => m.RegisterTransactionPage,
+          ),
+      },
+      {
+        path: ':id/edit',
+        providers: [
+          EditTransactionFacade,
+          {
+            provide: GetTransactionUseCase,
+            useFactory: (repository: TransactionsRepository) =>
+              new GetTransactionUseCase(repository),
+            deps: [TransactionsRepository],
+          },
+          {
+            provide: UpdateTransactionUseCase,
+            useFactory: (repository: TransactionsRepository) =>
+              new UpdateTransactionUseCase(repository),
+            deps: [TransactionsRepository],
+          },
+          {
+            provide: DeleteTransactionUseCase,
+            useFactory: (repository: TransactionsRepository) =>
+              new DeleteTransactionUseCase(repository),
+            deps: [TransactionsRepository],
+          },
+        ],
+        loadComponent: () =>
+          import('./pages/edit-transaction-page/edit-transaction-page').then(
+            (m) => m.EditTransactionPage,
           ),
       },
       {

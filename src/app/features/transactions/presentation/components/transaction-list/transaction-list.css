@@ -9,6 +9,7 @@
 
 .transaction-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-md);
@@ -66,21 +67,28 @@
 }
 
 .transaction-actions {
-  display: none;
-  gap: var(--space-xs);
+  display: flex;
+  flex-basis: 100%;
+  justify-content: flex-end;
+  gap: var(--space-md);
 }
 
-.transaction-actions button {
-  border: 0;
-  background: transparent;
+.transaction-actions a {
   color: var(--color-on-surface-variant);
   font-size: 13px;
-  cursor: not-allowed;
-  opacity: 0.6;
+}
+
+.transaction-actions a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @media (min-width: 768px) {
+  .transaction-row {
+    flex-wrap: nowrap;
+  }
+
   .transaction-actions {
-    display: flex;
+    flex-basis: auto;
   }
 }
