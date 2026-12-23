@@ -15,8 +15,17 @@
         {{ signedAmountLabel(transaction) }}
       </span>
       <span class="transaction-actions">
-        <button type="button" disabled title="Disponible cuando exista la pantalla Editar">Editar</button>
-        <button type="button" disabled title="Disponible cuando exista la pantalla Editar">Eliminar</button>
+        <a
+          [routerLink]="['/transactions', transaction.id, 'edit']"
+          [attr.aria-label]="'Editar ' + transaction.description"
+          >Editar</a
+        >
+        <a
+          [routerLink]="['/transactions', transaction.id, 'edit']"
+          [queryParams]="{ confirm: 'delete' }"
+          [attr.aria-label]="'Eliminar ' + transaction.description"
+          >Eliminar</a
+        >
       </span>
     </li>
   }

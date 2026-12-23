@@ -1,10 +1,12 @@
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { formatCurrency } from '../../../../../shared/util/format-currency';
 import { Transaction } from '../../../domain/models/transaction.model';
 
 /** Componente presentacional: solo recibe datos y los pinta. */
 @Component({
   selector: 'app-transaction-list',
+  imports: [RouterLink],
   templateUrl: './transaction-list.html',
   styleUrl: './transaction-list.css',
 })

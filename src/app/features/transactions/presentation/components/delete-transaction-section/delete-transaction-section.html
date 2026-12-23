@@ -1,0 +1,43 @@
+<section class="delete-section" aria-labelledby="delete-title">
+  <h2 id="delete-title">Eliminar este movimiento</h2>
+  <p class="hint">
+    Al borrarlo, se descontará automáticamente del total mensual y de los gráficos por categoría.
+  </p>
+  <button
+    #trigger
+    type="button"
+    class="button button--ghost delete-section__trigger"
+    [attr.aria-expanded]="open()"
+    [disabled]="disabled()"
+    (click)="open.set(true)"
+  >
+    Eliminar movimiento
+  </button>
+
+  @if (open()) {
+    <div
+      #confirmation
+      class="confirmation"
+      role="group"
+      tabindex="-1"
+      aria-labelledby="delete-confirmation-text"
+    >
+      <p class="confirmation__text" id="delete-confirmation-text">
+        Confirmar borrado definitivo de "{{ transaction().description }}" ({{ amountLabel() }}).
+      </p>
+      <div class="confirmation__actions">
+        <button type="button" class="button button--ghost" [disabled]="deleting()" (click)="cancel()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="button button--expense"
+          [disabled]="disabled()"
+          (click)="confirmed.emit()"
+        >
+          {{ deleting() ? 'Eliminando…' : 'Confirmar borrado' }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EmptyState } from '../../../../../shared/ui/empty-state/empty-state';
 import { Pagination } from '../../../../../shared/ui/pagination/pagination';
 import { formatCurrency } from '../../../../../shared/util/format-currency';
@@ -8,6 +8,7 @@ import { TransactionType } from '../../../domain/models/transaction.model';
 import { CategoryBreakdown } from '../../components/category-breakdown/category-breakdown';
 import { PeriodSummary } from '../../components/period-summary/period-summary';
 import { TransactionList } from '../../components/transaction-list/transaction-list';
+import { TRANSACTION_DELETED_NOTICE } from '../../navigation/navigation-notice';
 
 /** Componente contenedor: conecta la fachada con la vista. */
 @Component({
@@ -19,6 +20,9 @@ import { TransactionList } from '../../components/transaction-list/transaction-l
 export class TransactionsPage implements OnInit {
   protected readonly facade = inject(TransactionsFacade);
   protected readonly formatCurrency = formatCurrency;
+  /** Solo se reconoce el aviso conocido del `state` de la navegación en curso. */
+  protected readonly deletedNotice =
+    inject(Router).currentNavigation()?.extras.state?.['notice'] === TRANSACTION_DELETED_NOTICE;
 
   /** Buscador y categoría filtran en cliente sobre la página cargada. */
   protected readonly search = signal('');

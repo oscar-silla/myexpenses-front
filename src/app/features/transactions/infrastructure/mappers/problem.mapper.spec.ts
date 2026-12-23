@@ -1,6 +1,6 @@
 import { problemToCategoryError } from './problem.mapper';
 
-import { problemToCreateTransactionError } from './problem.mapper';
+import { problemToCreateTransactionError, problemToEditTransactionError } from './problem.mapper';
 
 describe('problemToCreateTransactionError', () => {
   it('VALIDATION_ERROR con errors[] devuelve errores por campo en español', () => {
@@ -147,5 +147,58 @@ describe('problemToCategoryError', () => {
     ).toEqual({ kind: 'validation', fieldErrors: {} });
     expect(problemToCategoryError(500, null)).toEqual({ kind: 'unknown' });
     expect(problemToCategoryError(0, new ProgressEvent('error'))).toEqual({ kind: 'unknown' });
+  });
+});
+
+const DATE_MESSAGE = 'La fecha debe estar entre el 01/01/1900 y el 31/12/2100.';
+
+describe('INVALID_DATE', () => {
+  it.each([
+    ['alta', problemToCreateTransactionError],
+    ['edición', problemToEditTransactionError],
+  ])('en %s marca el campo fecha con el rango, aun sin errors[]', (_, map) => {
+    expect(map(400, { code: 'INVALID_DATE', detail: 'date out of range' })).toEqual({
+      kind: 'validation',
+      fieldErrors: { date: DATE_MESSAGE },
+    });
+  });
+
+  it('con status distinto de 400 es unknown', () => {
+    expect(problemToCreateTransactionError(500, { code: 'INVALID_DATE' })).toEqual({
+      kind: 'unknown',
+    });
+  });
+});
+
+describe('problemToEditTransactionError', () => {
+  it('404 TRANSACTION_NOT_FOUND => not-found', () => {
+    expect(problemToEditTransactionError(404, { code: 'TRANSACTION_NOT_FOUND' })).toEqual({
+      kind: 'not-found',
+    });
+  });
+
+  it('404 CATEGORY_NOT_FOUND => category-not-found, no not-found', () => {
+    expect(problemToEditTransactionError(404, { code: 'CATEGORY_NOT_FOUND' })).toEqual({
+      kind: 'category-not-found',
+    });
+  });
+
+  it.each([
+    [404, null],
+    [404, '<html>Not found</html>'],
+    [404, []],
+    [404, {}],
+    [500, { code: 'INTERNAL_ERROR', detail: 'stack' }],
+    [0, new ProgressEvent('error')],
+  ])('status %i con cuerpo sin code conocido => unknown', (status, body) => {
+    expect(problemToEditTransactionError(status, body)).toEqual({ kind: 'unknown' });
+  });
+
+  it('400 VALIDATION_ERROR conserva los errores por campo', () => {
+    const result = problemToEditTransactionError(400, {
+      code: 'VALIDATION_ERROR',
+      errors: [{ field: 'date', message: 'x' }],
+    });
+    expect(result).toEqual({ kind: 'validation', fieldErrors: { date: DATE_MESSAGE } });
   });
 });

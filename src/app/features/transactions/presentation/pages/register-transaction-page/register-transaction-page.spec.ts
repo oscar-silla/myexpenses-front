@@ -425,4 +425,48 @@ describe('RegisterTransactionPage', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('No se ha podido registrar');
     expect(element.querySelector('.field-error')).toBeNull();
   });
+
+  async function fillValid(): Promise<void> {
+    await setup();
+    type('#reg-amount', '10');
+    chip('Alimentación').click();
+    type('#reg-description', 'Compra');
+  }
+
+  it.each(['1899-12-31', '2101-01-01'])('rechaza la fecha fuera de rango %s', async (date) => {
+    await fillValid();
+    type('#reg-date', date);
+
+    await submit();
+
+    expect(ctx.stub.submit).not.toHaveBeenCalled();
+    expect(element.querySelector('#reg-date-error')?.textContent).toContain('01/01/1900');
+    expect(input('#reg-date').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it.each(['1900-01-01', '2100-12-31'])('envía la fecha límite %s', async (date) => {
+    await fillValid();
+    type('#reg-date', date);
+
+    await submit();
+
+    expect(ctx.stub.submit.mock.calls[0][0].date).toBe(date);
+  });
+
+  it('el input de fecha declara el rango admitido', async () => {
+    await setup();
+
+    expect(input('#reg-date').getAttribute('min')).toBe('1900-01-01');
+    expect(input('#reg-date').getAttribute('max')).toBe('2100-12-31');
+  });
+
+  it('rechaza un importe con más de 2 decimales en vez de redondearlo', async () => {
+    await fillValid();
+    type('#reg-amount', '10.005');
+
+    await submit();
+
+    expect(ctx.stub.submit).not.toHaveBeenCalled();
+    expect(element.querySelector('#reg-amount-error')?.textContent).toContain('2 decimales');
+  });
 });

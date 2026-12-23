@@ -1,0 +1,160 @@
+<section class="form-page">
+  <header class="form-header">
+    <div class="form-header__title">
+      <a class="back-link" routerLink="/transactions">Volver a movimientos</a>
+      <div>
+        <p class="eyebrow">Detalle e interacción</p>
+        <h1>Editar movimiento</h1>
+      </div>
+    </div>
+    @if (facade.transaction(); as transaction) {
+      <span
+        class="badge"
+        [class.badge--income]="transaction.type === 'INCOME'"
+        [class.badge--expense]="transaction.type === 'EXPENSE'"
+      >
+        {{ transaction.type === 'INCOME' ? 'Ingreso' : 'Gasto' }}
+      </span>
+    }
+  </header>
+
+  @if (facade.notFound(); as notFound) {
+    <div class="card" role="alert">
+      <p class="state-message">{{ notFound }}</p>
+      <a routerLink="/transactions">Ver la lista de movimientos</a>
+    </div>
+  } @else if (facade.loading()) {
+    <p class="hint" role="status">Cargando movimiento…</p>
+  } @else if (facade.loadError(); as loadError) {
+    <div class="card" role="alert">
+      <p class="state-message">{{ loadError }}</p>
+      <button type="button" class="link-button" (click)="facade.retryLoad()">Reintentar</button>
+    </div>
+  } @else if (facade.transaction(); as transaction) {
+    @if (facade.success()) {
+      <div class="banner" role="status">
+        <span>Cambios guardados correctamente en el libro de movimientos.</span>
+        <a class="banner__link" routerLink="/transactions">Ver lista</a>
+      </div>
+    }
+
+    @if (errorSummary().length > 0) {
+      <div class="error-summary" role="alert">
+        <p class="error-summary__title">No se ha podido completar la operación</p>
+        <ul>
+          @for (message of errorSummary(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <fieldset class="fields" [disabled]="facade.busy()">
+        <app-type-toggle [type]="facade.type()" (typeChange)="selectType($event)" />
+
+        <div class="grid">
+          <div class="field">
+            <label class="label" for="edit-amount">Importe (€)</label>
+            <input
+              id="edit-amount"
+              class="input input--mono"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              min="0.01"
+              formControlName="amount"
+              [attr.aria-invalid]="errors().amount ? true : null"
+              [attr.aria-describedby]="errors().amount ? 'edit-amount-error' : null"
+            />
+            @if (errors().amount; as message) {
+              <p class="field-error" id="edit-amount-error">{{ message }}</p>
+            }
+          </div>
+          <div class="field">
+            <label class="label" for="edit-date">Fecha</label>
+            <input
+              id="edit-date"
+              class="input input--mono"
+              type="date"
+              [attr.min]="dateMin"
+              [attr.max]="dateMax"
+              formControlName="date"
+              [attr.aria-invalid]="errors().date ? true : null"
+              [attr.aria-describedby]="errors().date ? 'edit-date-error' : null"
+            />
+            @if (errors().date; as message) {
+              <p class="field-error" id="edit-date-error">{{ message }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="edit-category">Categoría</label>
+          <select
+            id="edit-category"
+            class="input"
+            formControlName="categoryCode"
+            [attr.aria-invalid]="errors().categoryCode ? true : null"
+            [attr.aria-describedby]="errors().categoryCode ? 'edit-category-error' : null"
+          >
+            <option value="" disabled>Selecciona una categoría</option>
+            @for (category of facade.categories(); track category.code) {
+              <option [value]="category.code">{{ category.name }}</option>
+            }
+          </select>
+          @if (facade.categoriesError(); as categoriesError) {
+            <p class="field-error">
+              {{ categoriesError }}
+              <button type="button" class="link-button" (click)="facade.reloadCategories()">
+                Reintentar
+              </button>
+            </p>
+          } @else if (facade.categoriesLoading()) {
+            <p class="hint">Cargando categorías…</p>
+          }
+          @if (errors().categoryCode; as message) {
+            <p class="field-error" id="edit-category-error">{{ message }}</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="label" for="edit-description">Descripción</label>
+          <input
+            id="edit-description"
+            class="input"
+            type="text"
+            [maxlength]="descriptionMax"
+            formControlName="description"
+            [attr.aria-invalid]="errors().description ? true : null"
+            [attr.aria-describedby]="errors().description ? 'edit-description-error' : null"
+          />
+          @if (errors().description; as message) {
+            <p class="field-error" id="edit-description-error">{{ message }}</p>
+          }
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a class="button button--ghost" routerLink="/transactions">Descartar</a>
+        <button
+          type="submit"
+          class="button"
+          [class.button--expense]="facade.type() === 'EXPENSE'"
+          [class.button--income]="facade.type() === 'INCOME'"
+          [disabled]="!facade.canSubmit()"
+        >
+          {{ facade.saving() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+
+    <app-delete-transaction-section
+      [transaction]="transaction"
+      [startOpen]="confirmDelete()"
+      [disabled]="facade.busy()"
+      [deleting]="facade.deleting()"
+      (confirmed)="onDelete()"
+    />
+  }
+</section>

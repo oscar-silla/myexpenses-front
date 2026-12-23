@@ -25,7 +25,14 @@ const created: Transaction = {
 };
 
 function repositoryWith(createTransaction: TransactionsRepository['createTransaction']): TransactionsRepository {
-  return { getTransactions: async () => Promise.reject(new Error('unused')), createTransaction };
+  const unused = async () => Promise.reject(new Error('unused'));
+  return {
+    getTransactions: unused,
+    createTransaction,
+    getTransaction: unused,
+    updateTransaction: unused,
+    deleteTransaction: unused,
+  };
 }
 
 describe('CreateTransactionUseCase', () => {
